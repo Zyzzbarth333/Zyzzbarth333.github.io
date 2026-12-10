@@ -446,11 +446,11 @@ def lighthouse(url):
             'cls': num('cumulative-layout-shift', lambda v: round(v, 3)), 'tbt_ms': num('total-blocking-time', round)}
 
 
-def drive(url, actions, reduced=False):
+def drive(url, actions, reduced=False, timeout=240):
     steps = OUT / f'.steps-{os.getpid()}-{abs(hash((url, reduced, json.dumps(actions)))) % 10**8}.json'
     steps.write_text(json.dumps(actions))
     cmd = ['node', str(DRIVE), url, '--actions', str(steps), '--width', '1440', '--height', '1000'] + (['--reduced'] if reduced else [])
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
     steps.unlink(missing_ok=True)
     out = r.stdout.splitlines()
     evals = [json.loads(l[6:]) for l in out if l.startswith('eval: ')]
@@ -516,26 +516,41 @@ if HEADLESS and DRIVE.exists():
         # pointer leaves upward to the header, so it only crosses cards already checked.
         idx = (REPO / 'index.html').read_text()
         cards = [(slug, re.sub(r'<[^>]+>', '', t).strip()) for slug, t in re.findall(r'<h3><a href="projects/([\w-]+)\.html"[^>]*>(.*?)</a></h3>', idx)]
-        # How long each icon may take to come to rest after the pointer leaves. The anemometer's cups coast for about
-        # 15 s by design (the wind dies over ~5 s, then the cups' lag grows to ~3 s), so it gets a longer window.
+        # After the pointer leaves, the check waits until the icon has been still for 0.8 s, and fails only if it is
+        # still moving at the end of its window. The icons cap each frame's time step (0.033 or 0.05 s), so on a busy
+        # machine with few frames a second they run in slow motion: at 8 fps the rover's LiDAR takes about 11 s to spin
+        # down, against 4.7 s at full rate. So both times run on an animation clock with the same 0.033 s cap, which
+        # slows down with the icons. The anemometer's cups coast for about 15 s by design (the wind dies over ~5 s,
+        # then the cups' lag grows to ~3 s), so it gets a longer window.
         SETTLE = {'weather-station': 18000}
+
+        def still(sel, limit):
+            return ("(() => { const s = %s; const w = window.__still || (window.__still = {}); const sel = %s;"
+                    " if (w.sel !== sel) { Object.assign(w, {sel, s, sim: 0, changed: 0, last: 0});"
+                    " const step = (now) => { if (w.sel !== sel) return; if (w.last) w.sim += Math.min(0.033, (now - w.last) / 1000);"
+                    " w.last = now; requestAnimationFrame(step); }; requestAnimationFrame(step); return false; }"
+                    " if (s !== w.s) { w.s = s; w.changed = w.sim; }"
+                    " return w.sim - w.changed >= 0.8 || w.sim >= %g; })()" % (snap(sel), json.dumps(sel), limit / 1000))
         acts, red = [], []
         for slug, _ in cards:
             sel = f'.card:has(a[href="projects/{slug}.html"])'
+            lim = SETTLE.get(slug, 8000)
             acts += [['scroll', sel], ['wait', 400], ['eval', snap(sel)], ['move', sel, 0.5, 0.35], ['wait', 1100], ['eval', snap(sel)],
-                     ['move', 'header', 0.5, 0.5], ['wait', SETTLE.get(slug, 8000)], ['eval', snap(sel)], ['wait', 400], ['eval', snap(sel)]]
+                     ['move', 'header', 0.5, 0.5], ['until', still(sel, lim), 120000], ['eval', snap(sel)], ['wait', 400], ['eval', snap(sel)],
+                     ['eval', 'window.__still.sim - window.__still.changed < 0.8 ? null : +window.__still.changed.toFixed(1)']]
             red += [['scroll', sel], ['wait', 400], ['eval', snap(sel)], ['move', sel, 0.5, 0.35], ['wait', 1100], ['eval', snap(sel)]]
-        ev, errs = drive(base + 'index.html', acts)
+        ev, errs = drive(base + 'index.html', acts, timeout=900)
         evr, _ = drive(base + 'index.html', red, reduced=True)
         for e in errs:
             issue('fail', 'headless', 'index.html', f'while hovering the cards: {e[:280]}')
         for i, (slug, title) in enumerate(cards):
             row = {'card': title, 'rest_window_s': SETTLE.get(slug, 8000) / 1000}
-            vals = ev[i * 4:(i + 1) * 4]             # rest, hovered, the rest window after leaving, 0.4 s later
-            if len(vals) == 4 and vals[0]:
-                rest, hov, after, after2 = vals
+            vals = ev[i * 5:(i + 1) * 5]             # rest, hovered, once still (or at the window), 0.4 s later, time to rest
+            if len(vals) == 5 and vals[0]:
+                rest, hov, after, after2, took = vals
                 row['moves_on_hover'] = hov != rest
                 row['settles_after_leave'] = after == after2
+                row['rest_after_s'] = took
             rv = evr[i * 2:(i + 1) * 2]               # reduced motion: rest, hovered
             if len(rv) == 2 and rv[0]:
                 row['still_reduced'] = rv[0] == rv[1]
