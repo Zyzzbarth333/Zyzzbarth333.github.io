@@ -8,10 +8,10 @@
 <link rel="preload" href="/assets/fonts/sanchez-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/v4/chivo.css?v=356b4fb9">
 <title>Airbrake control simulation · Isaac Ziebarth</title>
-<meta name="description" content="Four apogee controllers flown on 200 simulated flights of UQ Space&#x27;s Hera rocket, after fixing the rocket model they fly on.">
+<meta name="description" content="Four apogee controllers flown on 200 simulated flights of UQ Space&#x27;s Hera rocket in the team&#x27;s launch-day conditions, after fixing the rocket model they fly on.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Airbrake control simulation · Isaac Ziebarth">
-<meta property="og:description" content="Four apogee controllers flown on 200 simulated flights of UQ Space&#x27;s Hera rocket, after fixing the rocket model they fly on.">
+<meta property="og:description" content="Four apogee controllers flown on 200 simulated flights of UQ Space&#x27;s Hera rocket in the team&#x27;s launch-day conditions, after fixing the rocket model they fly on.">
 <meta property="og:url" content="https://zyzzbarth333.github.io/projects/airbrakes.html">
 <meta property="og:site_name" content="Isaac Johan Ziebarth">
 <meta property="og:locale" content="en_AU">
@@ -76,7 +76,7 @@
             <h2 id="what-went-wrong">What went wrong</h2>
             <ul>
                 <li><strong>No brake data yet:</strong> the brake drag is an assumed flat-plate model, because there is no wind-tunnel or computational fluid dynamics (CFD) data, so the brakes&#x27; real authority is uncertain.</li>
-                <li><strong>The model flies low:</strong> real flights of the team&#x27;s rockets went 2.6 to 5.6% higher than their launch-day simulations, so the model needs correcting against flight data before it can predict one.</li>
+                <li><strong>The model flies low:</strong> real flights of the team&#x27;s rockets went 2.6 to 5.6% higher than their launch-day simulations, so the model needs correcting against flight data before it can predict one. Part of the gap is the sims&#x27; air: they start from 100.4 kPa at the pad, where the flights logged 86.1 kPa, so the simulated air is about 16% too dense.</li>
             </ul>
             <h2 id="credits">Credits</h2>
             <p>Hera's original <a href="https://github.com/RocketPy-Team/RocketPy" target="_blank" rel="noopener">RocketPy<span class="visually-hidden"> (opens in a new tab)</span></a> (MIT) model and the team's earlier airbrake hardware are teammates' work. The card shows FHC-1, the airbrake module chosen for the team, which has not been built. The page covers the simulation and controllers I wrote.</p>
