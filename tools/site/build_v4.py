@@ -12,6 +12,7 @@ one place. This script then turns the prototype output into production files:
   assets/models/theseus3d/       Theseus V's icon meshes, no part names, without `masts` (two Theseus VI antennas)
                                 and `other_sensors`. The airbrake section uses the real CAD render frames, so no ab3d.
   assets/fonts/chivo-mono-latin.woff2   self-hosted (SIL OFL), replacing the Google Fonts link
+  sitemap.xml                   today's date on each page this build changed
 
 Each page keeps its live SEO head (title, description, canonical, Open Graph, JSON-LD, icons, analytics), so every
 URL, card and share preview stays the same. Prototype-only parts are removed: the prototype switcher, noindex, the
@@ -305,6 +306,17 @@ for f in [REPO / 'index.html', REPO / '404.html'] + [REPO / 'projects' / f'{x}.h
     lost += [f'{f.relative_to(REPO)}: contains {x!r}' for x in ('vt/', '.impeccable', '(prototype)') if x in f.read_text()]
 if lost:
     sys.exit('v4 lost content from the build_site pages:\n  ' + '\n  '.join(lost))
+
+# ---------------------------------------------------------------- 5. date the pages this build changed
+# build_site dates each URL by its page's last commit, but the pages are only final here, and a page changed now would
+# keep its old date once committed. A page that differs from HEAD (or is new) gets today's date instead.
+today = __import__('datetime').date.today().isoformat()
+def redate(m):
+    f = m[2] or 'index.html'
+    changed = subprocess.run(['git', '-C', str(REPO), 'status', '--porcelain', '--', f], capture_output=True, text=True).stdout
+    return f'<url><loc>{m[1]}{m[2]}</loc><lastmod>{today}</lastmod></url>' if changed else m[0]
+sm = REPO / 'sitemap.xml'
+sm.write_text(re.sub(r'<url><loc>(https?://[^/<]+/)([^<]*)</loc>(?:<lastmod>[^<]*</lastmod>)?</url>', redate, sm.read_text()))
 
 print('v4: index.html,', len(SLUGS), 'pages,', len(list(css_dir.iterdir())), 'css,', len(list(js_dir.iterdir())), 'js,',
       sum(1 for _ in (models / 'theseus3d').glob('*.stl')), 'meshes')
