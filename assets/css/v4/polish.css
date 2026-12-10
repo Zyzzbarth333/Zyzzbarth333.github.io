@@ -215,3 +215,31 @@ footer.site { padding: 28px 16px 36px; text-align: center; font: 500 12px var(--
 /* project pages on phones: the hero icon no longer fills the first screen */
 @media (max-width: 700px) { .hero-ic { max-width: 180px; } }
 @media (max-width: 700px) { #arena-wrap .hero-copy { background: var(--panel); } }   /* solid, so the mapped ground does not show through as bands */
+
+/* ---- label pass (10 Dec 2026): no mono or uppercase label walls. Mono stays for data (results, dates, readouts,
+   file names); navigation, kickers, labels and captions read in the body face, in sentence case. ---- */
+header.top .nm { font: 900 20px/1 Fraunces, Georgia, serif; text-transform: none; letter-spacing: 0; }
+header.top .nm .mk { font: 600 12px var(--mono); letter-spacing: .04em; }
+header.top nav a { font: 400 15px Sanchez, Georgia, serif; text-transform: none; letter-spacing: 0; }
+header.top nav a.on, header.top nav a[aria-current] { font-weight: 400; }
+.top-bulletin, .top-bulletin b { text-transform: none; letter-spacing: .01em; }
+.eyebrow { font: 400 16px Sanchez, Georgia, serif; text-transform: none; letter-spacing: 0; }
+.crumbs ol { font: 400 14px Sanchez, Georgia, serif; text-transform: none; letter-spacing: 0; }
+dl.facts dt { font: 600 14px/1.5 Sanchez, Georgia, serif; text-transform: none; letter-spacing: 0; }
+.rail-h { font: 600 14px Sanchez, Georgia, serif; text-transform: none; letter-spacing: 0; }
+.rail { font: 400 14px/1.45 Sanchez, Georgia, serif; }
+.also-h { font: 900 1.35rem Fraunces, Georgia, serif; text-transform: none; letter-spacing: 0; color: var(--ink); }
+p.type, .pcard p.m, .also-card .k, .cwcard .cc, .cwcard .who, .wu p.meta, .nowp .k, .sp .k, span.k {
+  font: 400 14px/1.45 Sanchez, Georgia, serif; text-transform: none; letter-spacing: 0; color: var(--mute); }
+.cwcard .who { color: #2B7044; }
+figcaption { font: 400 14px/1.5 Sanchez, Georgia, serif; }
+.fig .bar b, .next small { font: 600 14px Sanchez, Georgia, serif; text-transform: none; letter-spacing: 0; }
+.pill { font: 600 14px Sanchez, Georgia, serif; text-transform: none; letter-spacing: 0; }
+.btn { text-transform: none; letter-spacing: .01em; }
+footer, footer.site { font: 400 13px Sanchez, Georgia, serif; }
+/* the arena and systems panels are instruments: their readouts stay mono, their headings and labels lose the capitals */
+.side .hd, .counts, .counts span, #space label, .lbl, .lampx, .viewsw button { text-transform: none; letter-spacing: .02em; }
+.pcard .pill, span.pill { font: 600 14px Sanchez, Georgia, serif; text-transform: none; letter-spacing: 0; }
+.wu figcaption, .figure figcaption, .wu .body figcaption { font: 400 14px/1.5 Sanchez, Georgia, serif; }
+.wu .body p.meta { font: 400 14px/1.45 Sanchez, Georgia, serif; text-transform: none; letter-spacing: 0; color: var(--mute); }
+#eye .lbl { text-transform: none; letter-spacing: .02em; }
