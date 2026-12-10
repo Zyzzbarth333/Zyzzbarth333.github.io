@@ -191,7 +191,8 @@ function draw() {
   geo = { W, H, L, R, T, B, pw: W - L - R, ph: H - T - B };
   plot.setAttribute("viewBox", `0 0 ${W} ${H}`); plot.setAttribute("width", W); plot.setAttribute("height", H);
   plot.replaceChildren();
-  const X = (i) => L + i / (G.nDep - 1) * geo.pw, Y = (j) => T + geo.ph - j / (G.nTof - 1) * geo.ph;
+  const nDep = depDays.length, nTof = tofDays.length;   // the grid's size is known before the grid itself
+  const X = (i) => L + i / (nDep - 1) * geo.pw, Y = (j) => T + geo.ph - j / (nTof - 1) * geo.ph;
   geo.X = X; geo.Y = Y;
   const g = el("g", { class: "grid" }, plot);
   const narrow = W < 520;
@@ -199,7 +200,7 @@ function draw() {
   const every = (narrow ? 2 : 1) * (C.span > 300 ? 2 : 1);
   for (let m = 0; m < 16; m++) {
     const d = new Date(Date.UTC(C.start[0], C.start[1] + m, 1)), i = (d - depStart) / (DAY * 1000) / C.step;
-    if (i < 0 || i > G.nDep - 1) continue;
+    if (i < 0 || i > nDep - 1) continue;
     el("line", { x1: X(i), x2: X(i), y1: T, y2: T + geo.ph }, g);
     if (m % every === 0) txt(plot, X(i), T + geo.ph + 15, d.toLocaleDateString("en-AU", { month: "short", timeZone: "UTC" }) + (m === 0 || d.getUTCMonth() === 0 ? " " + d.getUTCFullYear() : ""), "tick", "middle");
   }
@@ -211,6 +212,8 @@ function draw() {
   }
   txt(plot, 0, T - 8, "flight time (days)", "axis-title", "start");
   txt(plot, L + geo.pw, T + geo.ph + 30, "departure date", "axis-title", "end");
+  // until the first grid arrives, the axes stand at full size with a note, so the figure is never blank and never jumps
+  if (!G) { txt(plot, L + geo.pw / 2, T + geo.ph / 2, `Working out ${(nDep * nTof).toLocaleString("en-AU")} transfers in your browser…`, "note", "middle"); return; }
   // contours by marching squares over the cell centres
   const at = (i, j) => DV[j * G.nDep + i], ty = (i, j) => G.type[j * G.nDep + i];
   const tops = {}, lefts = {}, rights = {}, bots = {};
@@ -334,7 +337,8 @@ function run(k, win) {
   if (!WINS[k]) search(k);
   drawWins();
   const req = ++gridReq, t0 = performance.now();
-  busy = true; plot.style.opacity = "0.45"; plot.setAttribute("aria-busy", "true");   // the click shows at once; the grid takes 0.3 to 0.4 s
+  if (!G) draw();
+  busy = true; if (G) plot.style.opacity = "0.45"; plot.setAttribute("aria-busy", "true");   // the click shows at once; the grid takes 0.3 to 0.4 s
   gridOf({ departure, arrival, muSun: MU_SUN, depStart, depDays, tofDays }).then((g) => {
     if (req !== gridReq) return;                     // a later pick replaced this one
     busy = false; plot.style.opacity = ""; plot.removeAttribute("aria-busy");

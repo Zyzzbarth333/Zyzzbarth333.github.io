@@ -9,7 +9,7 @@
      (no vertical exaggeration). three.js (MIT License, Copyright 2010-2023 three.js authors), loaded from jsDelivr at a pinned version. -->
 <style>
 @font-face { font-family: "Sanchez"; src: url("../fonts/sanchez-400-latin.woff2") format("woff2"); font-display: swap; }
-:root { --ink: #2E1499; --muted: #5E4FA8; --grid: #ECE9F6; --asc: #4F37C8; --dsc: #E8590C; --surface: #FFFFFF; }
+:root { --ink: #2E1499; --muted: #5D626B; --grid: #E1DED5; --asc: #2E1499; --dsc: #FF5102; --surface: #FFFFFF; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--surface); color: var(--ink); font: 14px/1.45 "Sanchez", Georgia, serif; }
 .wrap { padding: 14px 16px 12px; display: grid; gap: 8px; }
@@ -50,9 +50,9 @@ body.nogl .foot { display: none; }
     <div class="fallback">Your browser can't draw the 3D view. The plots above show the same flight.</div>
   </div>
   <p class="foot">
-    <span class="key"><svg viewBox="0 0 26 8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" stroke="#4F37C8" stroke-width="2.5"/></svg>ascent</span>
-    <span class="key"><svg viewBox="0 0 26 8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" stroke="#E8590C" stroke-width="2.5"/></svg>descent</span>
-    <span class="key"><svg viewBox="0 0 26 8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" stroke="#5E4FA8" stroke-width="2" stroke-dasharray="5 4"/></svg>modelled, not measured</span>
+    <span class="key"><svg viewBox="0 0 26 8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" stroke="#2E1499" stroke-width="2.5"/></svg>ascent</span>
+    <span class="key"><svg viewBox="0 0 26 8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" stroke="#FF5102" stroke-width="2.5"/></svg>descent</span>
+    <span class="key"><svg viewBox="0 0 26 8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" stroke="#5D626B" stroke-width="2" stroke-dasharray="5 4"/></svg>modelled, not measured</span>
     <span>grid squares 50 m</span>
     <button class="link" id="replay" type="button">Replay the flight</button>
     <span class="readout" id="ro" aria-live="off"></span>
@@ -101,7 +101,7 @@ const gp = [];
 for (let x = g0x; x <= g1x; x += 50) gp.push(x, ground, -g0n, x, ground, -g1n);
 for (let n = g0n; n <= g1n; n += 50) gp.push(g0x, ground, -n, g1x, ground, -n);
 const gridGeo = new THREE.BufferGeometry(); gridGeo.setAttribute("position", new THREE.Float32BufferAttribute(gp, 3));
-scene.add(new THREE.LineSegments(gridGeo, new THREE.LineBasicMaterial({ color: 0xe2ddf2 })));
+scene.add(new THREE.LineSegments(gridGeo, new THREE.LineBasicMaterial({ color: 0xe1ded5 })));
 
 // the path, split by meaning, plus its shadow on the ground to read depth by
 const mats = [];
@@ -111,19 +111,19 @@ const fat = (pts, color, width, dashed) => {
   mats.push(m);
   const l = new Line2(g, m); l.computeLineDistances(); scene.add(l); return l;
 };
-const STYLE = { ascent: [0x4f37c8, false], gap_predicted: [0x4f37c8, true], descent_gps: [0xe8590c, false], descent_horizontal_unknown: [0xe8590c, true] };
+const STYLE = { ascent: [0x2e1499, false], gap_predicted: [0x2e1499, true], descent_gps: [0xff5102, false], descent_horizontal_unknown: [0xff5102, true] };
 let run = [];
 P.forEach((p, i) => {
   run.push(V(p));
   const nxt = P[i + 1];
   if (!nxt || nxt[3] !== p[3]) {
     if (nxt) run.push(V(nxt));                         // join each segment to the next
-    const [c, d] = STYLE[p[3]] || [0x5e4fa8, true];
+    const [c, d] = STYLE[p[3]] || [0x5d626b, true];
     fat(run, c, 2.5, d);
     run = [];
   }
 });
-fat(P.map((p) => new THREE.Vector3(p[0], ground + 0.2, -p[1])), 0xd2cbe9, 1.5, false);
+fat(P.map((p) => new THREE.Vector3(p[0], ground + 0.2, -p[1])), 0xd3d0c7, 1.5, false);
 
 // the pad, an altitude pole with ticks every 100 m, apogee and landing marks
 const dot = (v, r, color) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), new THREE.MeshBasicMaterial({ color })); m.position.copy(v); scene.add(m); return m; };
@@ -133,14 +133,14 @@ const top = Math.floor(E.apogee_m / 100) * 100;                 // ticks stop be
 const pole = [0, ground, 0, 0, E.apogee_m + 15, 0];
 for (let h = 100; h <= top; h += 100) pole.push(-6, h, 0, 6, h, 0);
 const poleGeo = new THREE.BufferGeometry(); poleGeo.setAttribute("position", new THREE.Float32BufferAttribute(pole, 3));
-scene.add(new THREE.LineSegments(poleGeo, new THREE.LineBasicMaterial({ color: 0xa99edb })));
+scene.add(new THREE.LineSegments(poleGeo, new THREE.LineBasicMaterial({ color: 0xa4a7ad })));
 const apoI = P.reduce((b, p, i) => (p[2] > P[b][2] ? i : b), 0);
 const apoV = V(P[apoI]);
 dot(apoV, 4.5, 0x2e1499);
 const dropGeo = new THREE.BufferGeometry().setFromPoints([apoV, new THREE.Vector3(apoV.x, ground, apoV.z)]);
-const drop = new THREE.Line(dropGeo, new THREE.LineDashedMaterial({ color: 0xa99edb, dashSize: 8, gapSize: 6 })); drop.computeLineDistances(); scene.add(drop);
+const drop = new THREE.Line(dropGeo, new THREE.LineDashedMaterial({ color: 0xa4a7ad, dashSize: 8, gapSize: 6 })); drop.computeLineDistances(); scene.add(drop);
 const endV = V(P[P.length - 1]);
-dot(endV, 4, 0xe8590c);
+dot(endV, 4, 0xff5102);
 const cur = dot(apoV, 6, 0x2e1499); cur.visible = false;
 
 // labels: HTML on top of the canvas, placed by projecting their 3D anchors each frame

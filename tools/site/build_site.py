@@ -380,7 +380,7 @@ PROJECTS = [
                       cap='Interactive bill of materials (BoM) for V0, generated with my eng-tools kit: hover or click a row to light that part on the board, front and back. 70 parts on 45 BoM lines.'),
                  dict(embed='osiris-v0-kicad.html', ratio=1.5,
                       title='OSIRIS V0 board and schematic in KiCanvas: open either to pan, zoom and select parts',
-                      cap="V0's KiCad files, the board and its six schematic sheets, opened in your browser with KiCanvas. Open the board or the schematic to pan, zoom and select parts and nets. The viewer and the files load only when you open one.")],
+                      cap="V0's KiCad files, the board and its six schematic sheets, opened in your browser with KiCanvas. The board opens when you scroll to it, and the viewer and the files load only then. Pan, zoom and select parts and nets, or switch to the schematic.")],
         after=[
             ('Result', "<p>The second board's schematic passes ERC as well; its routing is unfinished.</p>"),
             ('What went wrong', '<p>A design review found that the USB and battery supplies could fight each other on V0. I work around it with a bench rule for now, and the fix is planned for the next revision.</p>\n'
@@ -970,11 +970,18 @@ def board_html(p, prefix, lead=False):
         f'<li class="bm-card" data-part="{i}" tabindex="0"><span class="bm-num">{i}</span><span class="bm-name">{E(n)}</span><span class="bm-detail">{E(d)}</span></li>'
         for i, (n, d, x, y, side) in enumerate(b['parts'], 1))
     w, h = Image.open(REPO / 'assets/img' / b['image']).size
+    # an 800 px WebP for phones and ordinary screens (the figure shows at about 280 to 410 px), made from the photo
+    # here so it stays in step; saved without metadata
+    small = Path(b['image']).with_name(Path(b['image']).stem + '-800.webp')
+    if not (REPO / 'assets/img' / small).exists() or (REPO / 'assets/img' / small).stat().st_mtime < (REPO / 'assets/img' / b['image']).stat().st_mtime:
+        im = Image.open(REPO / 'assets/img' / b['image']).convert('RGB')
+        im.resize((800, round(h * 800 / w)), Image.LANCZOS).save(REPO / 'assets/img' / small, quality=85, method=6)
+    srcset = f' srcset="{prefix}assets/img/{small} 800w, {prefix}assets/img/{b["image"]} {w}w" sizes="(max-width: 700px) 72vw, 420px"'
     return f'''            <h2 id="meet-the-board">Meet the board</h2>
             <p>Point at a part, or tab through the list, to find it on V0. Number 7 sits on the underside.</p>
         </div>
         <div class="board-map reveal">
-            <div class="bm-figure"><img src="{prefix}assets/img/{b['image']}" alt="{E(b['alt'])}" width="{w}" height="{h}"{' fetchpriority="high"' if lead else ' loading="lazy"'} decoding="async">{marks}</div>
+            <div class="bm-figure"><img src="{prefix}assets/img/{b['image']}"{srcset} alt="{E(b['alt'])}" width="{w}" height="{h}"{' fetchpriority="high"' if lead else ' loading="lazy"'} decoding="async">{marks}</div>
             <ol class="bm-list">{cards}</ol>
         </div>
         <div class="prose">
