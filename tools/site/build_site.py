@@ -84,7 +84,9 @@ def crumbs_data(p):
 def search_files():
     """sitemap.xml (the home page and every published project page) and robots.txt pointing at it."""
     urls = [f'{SITE}/'] + [f'{SITE}/projects/{p["slug"]}.html' for p in PROJECTS if not p.get('draft')]
-    def lastmod(u):   # the page's last commit, never the build date (a stamp on every URL teaches search engines to ignore it)
+    # the page's last commit, never the build date (a stamp on every URL teaches search engines to ignore it); build_v4
+    # dates the pages a build changes
+    def lastmod(u):
         f = 'index.html' if u == f'{SITE}/' else u.split(SITE + '/', 1)[1]
         d = subprocess.run(['git', '-C', str(REPO), 'log', '-1', '--format=%cs', '--', f], capture_output=True, text=True).stdout.strip()
         return f'<lastmod>{d}</lastmod>' if d else ''
