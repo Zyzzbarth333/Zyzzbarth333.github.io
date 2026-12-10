@@ -8,10 +8,10 @@
 <link rel="preload" href="/assets/fonts/sanchez-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/v4/chivo.css?v=356b4fb9">
 <title>Airbrake control simulation · Isaac Ziebarth</title>
-<meta name="description" content="Four apogee controllers flown on 200 simulated flights of UQ Space&#x27;s Hera rocket in the team&#x27;s launch-day conditions, after fixing the rocket model they fly on.">
+<meta name="description" content="Four apogee controllers flown on 200 simulated flights of UQ Space&#x27;s Hera rocket, on the pad air its flights logged, after fixing the rocket model they fly on.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Airbrake control simulation · Isaac Ziebarth">
-<meta property="og:description" content="Four apogee controllers flown on 200 simulated flights of UQ Space&#x27;s Hera rocket in the team&#x27;s launch-day conditions, after fixing the rocket model they fly on.">
+<meta property="og:description" content="Four apogee controllers flown on 200 simulated flights of UQ Space&#x27;s Hera rocket, on the pad air its flights logged, after fixing the rocket model they fly on.">
 <meta property="og:url" content="https://zyzzbarth333.github.io/projects/airbrakes.html">
 <meta property="og:site_name" content="Isaac Johan Ziebarth">
 <meta property="og:locale" content="en_AU">
@@ -53,7 +53,7 @@
     <p class="type">UQ Space · simulation study · 2026</p>
     <h1 id="t" data-vt="title">Airbrake control simulation</h1>
     <p class="res">200 simulated flights</p>
-    <p class="out">A Python simulation for airbrakes that trim a rocket&#x27;s apogee to a target; I wrote it and its controllers for UQ Space. On the 178 of 200 simulated flights of the team&#x27;s Hera rocket where a 2,900 m target was reachable, three of the four controllers missed it by about 4 m RMS (root mean square) with perfect state knowledge, against 20.9 m for bang-bang. Everything is simulation: no airbrake has been built.</p>
+    <p class="out">A Python simulation for airbrakes that trim a rocket&#x27;s apogee to a target; I wrote it and its controllers for UQ Space. On the 183 of 200 simulated flights of the team&#x27;s Hera rocket where the 3,048 m (10,000 ft) competition target was reachable, flown on the pad pressure the flights logged, three of the four controllers missed it by 5.0 to 5.5 m RMS (root mean square) with perfect state knowledge, against 20.4 m for bang-bang. Everything is simulation: no airbrake has been built.</p>
     <dl class="facts"><dt>My role</dt><dd>Wrote the simulation and the controllers, and reviewed the team's original rocket model</dd><dt>When</dt><dd>Oct 2026 – present</dd><dt>Tools</dt><dd>Python, RocketPy, OpenRocket, six-degree-of-freedom (6-DOF) Monte Carlo simulation</dd><dt>Code</dt><dd>Not published</dd></dl>
   </div>
 </section>
@@ -72,7 +72,7 @@
         </div>
         <div class="prose">
             <h2 id="result">Result</h2>
-            <p>Over the 178 flights where the target was reachable, with the controllers given perfect state knowledge, the RMS miss was 3.7 m for PI, 3.8 m for target solve, 4.0 m for MPC and 20.9 m for bang-bang. The top three are within 0.3 m of each other, so tuning mattered more than the choice of controller.</p><p>On the pad pressure the flights actually logged, and aimed at the 3,048 m (10,000 ft) competition target, the same three controllers missed by 5.0 to 5.5 m RMS over 183 reachable flights, against 20.4 m for bang-bang, in the same order.</p>
+            <p>Aimed at the 3,048 m (10,000 ft) competition target, on the pad pressure the flights actually logged and with the controllers given perfect state knowledge, the RMS miss over the 183 reachable flights was 5.0 m for PI, 5.2 m for target solve, 5.5 m for MPC and 20.4 m for bang-bang. The top three are within 0.5 m of each other, so tuning mattered more than the choice of controller.</p><p>In the team's OpenRocket launch-day air, aimed at 2,900 m, the same controllers missed by 3.7, 3.8, 4.0 and 20.9 m RMS over 178 reachable flights, in the same order. The figure above shows that run.</p>
             <h2 id="what-went-wrong">What went wrong</h2>
             <ul>
                 <li><strong>No brake data yet:</strong> the brake drag is an assumed flat-plate model, because there is no wind-tunnel or computational fluid dynamics (CFD) data, so the brakes&#x27; real authority is uncertain.</li>

@@ -210,7 +210,7 @@ def page():
 
 <section class="systems" id="systems" aria-labelledby="sh"><div class="wrap"><p class="eyebrow" style="--c:var(--org)">04 · Systems, running</p><h2 id="sh">Two systems you can poke</h2>
 <div class="sys"><div class="panel2"><div class="ph2"><h3>Airbrake controller</h3><span class="mono">drag the target</span></div>
-<p class="note">A rocket coasts from burnout while the controller predicts apogee every step and opens the brakes to land on the target. Illustrative drag model, not the Hera study: there, three of my four controllers hit a 2,900 m target within about 4 m RMS on 177 reachable simulated flights.</p>
+<p class="note">A rocket coasts from burnout while the controller predicts apogee every step and opens the brakes to land on the target. Illustrative drag model, not the Hera study: there, three of my four controllers missed a 3,048 m target by 5.0 to 5.5 m RMS on 183 reachable simulated flights.</p>
 <canvas id="ab" width="1100" height="720" aria-label="Airbrake controller: altitude against time with brakes shut and with the controller, and a draggable target apogee"></canvas>
 <div class="abro"><div><b id="ab-p">-</b><span>predicted apogee</span></div><div><b id="ab-u">-</b><span>brake deployment</span></div><div><b id="ab-e">-</b><span>miss at apogee</span></div></div>
 <label class="abctl">Target <input id="ab-t" type="range" min="2400" max="3080" value="2900" aria-label="Target apogee in metres"></label></div>
