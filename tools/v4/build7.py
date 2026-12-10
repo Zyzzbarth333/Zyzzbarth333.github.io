@@ -153,7 +153,7 @@ ROVER = 'live4-rover.js'
 def worst():   # break-ui: realistic worst cases at the data boundary (content), never in markup
     P = B6.P
     P[3]['title'] = 'Six-degree-of-freedom airbrake control simulation for UQ Space\'s Hera sounding rocket'
-    P[3]['result'] = 'three of four controllers within about 4 m RMS of a 2,900 m target on 177 reachable flights'
+    P[3]['result'] = 'three of four controllers within about 4 m RMS of a 2,900 m target on 178 reachable flights'
     P[1]['meta'] = 'Team project · UQ Space · Avionics and Recovery subteams · 2025–26'
     P[7]['figure'] = None; P[7]['image'] = None                    # a project with no figure and no image yet
     P[5]['title'] = 'Station météo du site de lancement'               # a translated title, diacritics

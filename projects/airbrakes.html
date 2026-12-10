@@ -53,7 +53,7 @@
     <p class="type">UQ Space · simulation study · 2026</p>
     <h1 id="t" data-vt="title">Airbrake control simulation</h1>
     <p class="res">200 simulated flights</p>
-    <p class="out">A Python simulation for airbrakes that trim a rocket&#x27;s apogee to a target; I wrote it and its controllers for UQ Space. On the 177 of 200 simulated flights of the team&#x27;s Hera rocket where a 2,900 m target was reachable, three of the four controllers missed it by about 4 m RMS (root mean square) with perfect state knowledge, against 21.4 m for bang-bang. Everything is simulation: no airbrake has been built.</p>
+    <p class="out">A Python simulation for airbrakes that trim a rocket&#x27;s apogee to a target; I wrote it and its controllers for UQ Space. On the 178 of 200 simulated flights of the team&#x27;s Hera rocket where a 2,900 m target was reachable, three of the four controllers missed it by about 4 m RMS (root mean square) with perfect state knowledge, against 20.9 m for bang-bang. Everything is simulation: no airbrake has been built.</p>
     <dl class="facts"><dt>My role</dt><dd>Wrote the simulation and the controllers, and reviewed the team's original rocket model</dd><dt>When</dt><dd>Oct 2026 – present</dd><dt>Tools</dt><dd>Python, RocketPy, OpenRocket, six-degree-of-freedom (6-DOF) Monte Carlo simulation</dd><dt>Code</dt><dd>Not published</dd></dl>
   </div>
 </section>
@@ -65,18 +65,18 @@
             <p>Airbrakes let a rocket shed speed during its coast so it reaches a target apogee instead of overshooting it. Before building any hardware, the team needed to know which controller to fly and what it would take to fly it well.</p>
             <h2 id="what-i-did">What I did</h2>
             <ul>
-                <li>I fixed the model first: the team&#x27;s RocketPy model of Hera matched OpenRocket only because several of its errors cancelled. After my fixes I verified it against OpenRocket, and it agrees to within 0.3% on three reference cases. That is model against model, not against a flight.</li>
+                <li>I fixed the model first: the team&#x27;s RocketPy model of Hera matched OpenRocket only because several of its errors cancelled. After my fixes I verified it against OpenRocket, and it agrees to within 0.35% on three reference cases. That is model against model, not against a flight.</li>
                 <li>I wrote four controllers, target solve, PI (proportional-integral), bang-bang and model predictive control (MPC), and flew each on the same 200 randomised 6-DOF flights at 10 Hz, with actuator lag and the competition&#x27;s deployment rules.</li>
                 <li>213 test functions in 12 files cover the model and the controllers.</li>
             </ul>
         </div>
         <div class="prose">
             <h2 id="result">Result</h2>
-            <p>Over the 177 flights where the target was reachable, with the controllers given perfect state knowledge, the RMS miss was 3.7 m for PI, 3.9 m for target solve, 4.0 m for MPC and 21.4 m for bang-bang. The top three are within 0.25 m of each other, so tuning mattered more than the choice of controller.</p>
+            <p>Over the 178 flights where the target was reachable, with the controllers given perfect state knowledge, the RMS miss was 3.7 m for PI, 3.8 m for target solve, 4.0 m for MPC and 20.9 m for bang-bang. The top three are within 0.3 m of each other, so tuning mattered more than the choice of controller.</p>
             <h2 id="what-went-wrong">What went wrong</h2>
             <ul>
                 <li><strong>No brake data yet:</strong> the brake drag is an assumed flat-plate model, because there is no wind-tunnel or computational fluid dynamics (CFD) data, so the brakes&#x27; real authority is uncertain.</li>
-                <li><strong>The model flies low:</strong> real flights of the team&#x27;s rockets went 2.6 to 5.8% higher than their simulations, so the model needs correcting against flight data before it can predict one.</li>
+                <li><strong>The model flies low:</strong> real flights of the team&#x27;s rockets went 2.6 to 5.6% higher than their launch-day simulations, so the model needs correcting against flight data before it can predict one.</li>
             </ul>
             <h2 id="credits">Credits</h2>
             <p>Hera's original <a href="https://github.com/RocketPy-Team/RocketPy" target="_blank" rel="noopener">RocketPy<span class="visually-hidden"> (opens in a new tab)</span></a> (MIT) model and the team's earlier airbrake hardware are teammates' work. The card shows FHC-1, the airbrake module chosen for the team, which has not been built. The page covers the simulation and controllers I wrote.</p>
