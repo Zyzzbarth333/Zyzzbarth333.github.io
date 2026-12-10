@@ -18,10 +18,9 @@ sys.path.insert(0, str(HERE))
 import content as C  # noqa: E402
 
 E = html.escape
-ORDER = ['theseus', 'havoc2-cosmos', 'osiris', 'airbrakes', 'digital-orrery', 'weather-station', 'errol',
-         'metr4810', 'camera-mount', 'engg1100']   # crank-arm is coursework only (19 Nov 2026)
 D = C.load()
 P = {p['slug']: p for p in D['projects']}
+ORDER = list(P)   # the home page's project cards, in order (crank-arm is coursework only, so it has no card)
 HOME = '../live4-vt.html'
 
 VT_CSS = """
@@ -34,6 +33,94 @@ VT_CSS = """
 ::view-transition-old(hero-title) { display: none; }
 ::view-transition-new(hero-title) { animation: none; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+"""
+
+WRITEUP_CSS = """
+/* the old site's components the write-ups still use (the OSIRIS board map, spec tables, hidden labels), with the
+   colour and font tokens they read; v4 sets --red itself */
+:root {
+    --yellow: #FFC908;
+    --indigo: #2E1499;
+    --indigo-deep: #220E73;   
+    --red-ink: #BB0600;       
+    --red-dark: #9E0500;      
+    --orange: #FF5102;
+    --white: #FFFFFF;
+    --indigo-line: rgb(46 20 153 / 0.3);
+
+    --font-head: "Fraunces", "Georgia", serif;
+    --font-body: "Sanchez", "Georgia", serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;   
+
+    --gutter: clamp(16px, 4vw, 48px);
+    --measure: 60ch;
+    --radius-pill: 999px;
+}
+:root { accent-color: var(--indigo); caret-color: var(--indigo); }
+.visually-hidden {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+.prose h2, .board-map { scroll-margin-top: 5.5rem; }
+.fig-open { white-space: nowrap; font-weight: 400; color: inherit; }
+.spec { width: 100%; max-width: var(--measure); border-collapse: collapse; font-size: 0.95rem; margin-bottom: 2rem; }
+.spec th, .spec td { text-align: left; vertical-align: top; padding: 0.6rem 0.9rem 0.6rem 0; border-top: 1px solid var(--indigo-line); }
+.spec tr:last-child th, .spec tr:last-child td { border-bottom: 1px solid var(--indigo-line); }
+.spec th { font-size: 0.88rem; font-weight: 700; white-space: nowrap; padding-top: 0.65rem; width: 1%; }
+.board-map {
+    max-width: 68rem;
+    margin: 0 auto 2.75rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+.bm-figure { position: relative; border-radius: 12px; overflow: hidden; background: var(--white); }
+.bm-figure img { width: 100%; }
+.bm-mark {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 1.9rem; height: 1.9rem;
+    border-radius: 50%;
+    border: 2px solid var(--white);
+    background: var(--indigo);
+    color: var(--yellow);
+    font: 700 0.85rem/1 var(--font-body);
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.bm-mark.bm-under { background: var(--white); color: var(--indigo); border-style: dashed; border-color: var(--indigo); }
+.bm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+.bm-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 10px;
+    background: rgb(255 255 255 / 0.45);
+    border: 1.5px solid transparent;
+    cursor: default;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.bm-num {
+    grid-row: span 2;
+    width: 1.7rem; height: 1.7rem;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--indigo); color: var(--yellow);
+    font: 700 0.8rem/1 var(--font-body);
+}
+.bm-name { font-family: var(--font-head); font-weight: 900; font-variation-settings: "SOFT" 0; font-size: 1.05rem; }
+.bm-detail { font-size: 0.88rem; line-height: 1.45; }
+.bm-card[data-on], .bm-card:focus-visible { background: var(--orange); border-color: var(--indigo-deep); color: var(--indigo-deep); outline: none; }
+.bm-mark[data-on], .bm-mark:focus-visible { transform: translate(-50%, -50%) scale(1.3); background: var(--red); color: var(--white); outline: none; }
+@media (max-width: 860px) { .board-map { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .bm-mark, .bm-card { transition: none; } .bm-mark[data-on] { transform: translate(-50%, -50%); } }
+[data-vt="icon"]{view-transition-name:hero-icon}[data-vt="title"]{view-transition-name:hero-title}
 """
 
 PAGE_CSS = VT_CSS + """
@@ -107,7 +194,7 @@ h1{font:900 clamp(2.4rem,4.6vw,4rem)/.98 Fraunces,Georgia,serif;letter-spacing:-
 footer{border-top:2px solid var(--ink);padding:22px 28px;font:500 12px var(--mono);color:var(--mute);background:var(--panel)}
 @media (max-width:820px){.hero{grid-template-columns:1fr;gap:24px}.hero-ic{max-width:420px}.wu ol{columns:1}header.top nav a{padding:8px 5px;font-size:11px}header.top .nm{font-size:1rem}}
 @media (max-width:520px){header.top{height:auto;flex-wrap:wrap;row-gap:2px;padding:8px 14px 6px}header.top nav{width:100%;overflow-x:auto;scrollbar-width:none;margin:0 -6px}header.top nav a{white-space:nowrap;padding:10px 7px;font-size:12px}}   /* phones: the links wrap onto a second row rather than disappear */
-"""
+""" + WRITEUP_CSS
 
 NAV = [('Projects', HOME + '#projects'), ('Systems', HOME + '#systems'), ('Coursework', 'coursework.html'),
        ('About', HOME + '#about'), ('Contact', HOME + '#contact')]
@@ -295,7 +382,7 @@ def main():
     out.mkdir(exist_ok=True)
     for slug in ORDER + ['coursework']:
         (out / f'{slug}.html').write_text(page(slug))
-    s = (HERE / 'live4.html').read_text()
+    s = (HERE / (sys.argv[1] if len(sys.argv) > 1 else 'live4.html')).read_text()   # build_v4 passes live4-bit.html
     n = 0
     def link(m):
         nonlocal n; n += 1

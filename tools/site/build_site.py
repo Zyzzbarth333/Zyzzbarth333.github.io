@@ -121,7 +121,6 @@ def head(title, desc, prefix, og_image='assets/img/profile.jpg', path='', extra_
     <link rel="manifest" href="{prefix}site.webmanifest">
     <link rel="preload" href="{prefix}assets/fonts/fraunces-900-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{prefix}assets/fonts/sanchez-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="{prefix}assets/css/style.css?v={ver('assets/css/style.css')}">
 {extra_css}    <script>
         // Hide .reveal content only once JS runs; if site.js never loads, show everything.
         document.documentElement.classList.add('js');

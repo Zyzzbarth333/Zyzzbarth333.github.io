@@ -80,12 +80,12 @@ footer{border-top:2px solid var(--ink);padding:22px 28px;font:500 12px var(--mon
 @media (max-width:820px){.hero{grid-template-columns:1fr;gap:24px}.hero-ic{max-width:420px}.wu ol{columns:1}header.top nav a{padding:8px 5px;font-size:11px}header.top .nm{font-size:1rem}}
 @media (max-width:520px){header.top{height:auto;flex-wrap:wrap;row-gap:2px;padding:8px 14px 6px}header.top nav{width:100%;overflow-x:auto;scrollbar-width:none;margin:0 -6px}header.top nav a{white-space:nowrap;padding:10px 7px;font-size:12px}}   /* phones: the links wrap onto a second row rather than disappear */
 
-/* lifted from style.css for the write-ups (build_v4.py) */
+/* the old site's components the write-ups still use (the OSIRIS board map, spec tables, hidden labels), with the
+   colour and font tokens they read; v4 sets --red itself */
 :root {
     --yellow: #FFC908;
     --indigo: #2E1499;
     --indigo-deep: #220E73;   
-    --red: #BB0700;
     --red-ink: #BB0600;       
     --red-dark: #9E0500;      
     --orange: #FF5102;

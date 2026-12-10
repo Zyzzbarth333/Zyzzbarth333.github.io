@@ -17,6 +17,7 @@ Each page keeps its live SEO head (title, description, canonical, Open Graph, JS
 URL, card and share preview stays the same. Prototype-only parts are removed: the prototype switcher, noindex, the
 "(prototype)" titles and footer, links into .impeccable/, and the rover's unused CAD sprite.
 """
+import os
 import re
 import shutil
 import struct
@@ -33,8 +34,10 @@ STAGE = Path(tempfile.mkdtemp(prefix='v4-stage-'))   # a fresh stage per run, so
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from local_paths import path as local_path   # noqa: E402
 FONTS = local_path('fonts')
-SLUGS = ['theseus', 'havoc2-cosmos', 'osiris', 'airbrakes', 'digital-orrery', 'weather-station', 'errol', 'metr4810',
-         'camera-mount', 'engg1100', 'coursework']   # crank-arm is coursework only (19 Nov 2026)
+os.environ['PORTFOLIO_REPO'] = str(REPO)   # content.py (here and in every builder run below) reads this repo's pages
+sys.path.insert(0, str(PROTO))
+import content as C   # noqa: E402
+once, sub_once = C.once, C.sub_once
 
 
 def run(*cmd, cwd=None):
@@ -53,17 +56,12 @@ def short_hash(p):
 if STAGE.exists():
     shutil.rmtree(STAGE)
 shutil.copytree(PROTO, STAGE, ignore=shutil.ignore_patterns('__pycache__', 'animation-plans', 'live[0-3]*', 'archive-v3*'))
-c = (STAGE / 'content.py').read_text()
-c = c.replace("ROOT = Path.home() / 'Zyzzbarth333.github.io'", f"ROOT = Path({str(REPO)!r})")
-# the live site now carries the fixed Theseus render and the METR4810 cutaway icon, so no prototype overrides
-c = re.sub(r"\nLAYER_OVERRIDE = \{.*?\}\n", "\nLAYER_OVERRIDE = {}\n", c, flags=re.S)
-c = re.sub(r"\nICON_OVERRIDE = \{.*?\}\n", "\nICON_OVERRIDE = {}\n", c, flags=re.S)
-(STAGE / 'content.py').write_text(c)
-b8 = (STAGE / 'build8.py').read_text().replace("(HERE / 'live4.html').read_text()", "(HERE / 'live4-bit.html').read_text()")
-(STAGE / 'build8.py').write_text(b8)
 run(sys.executable, '-I', 'make_bit.py', cwd=STAGE)
 run(sys.executable, '-I', 'build7.py', 'live4-bit', 'live4-rover-bit.js', cwd=STAGE)
-run(sys.executable, '-I', str(STAGE / 'build8.py'), cwd=STAGE)
+run(sys.executable, '-I', 'build8.py', 'live4-bit.html', cwd=STAGE)
+# the pages to convert: build_site.py's project cards, in order, and the coursework page (read before step 3
+# overwrites index.html)
+SLUGS = [p['slug'] for p in C.load()['projects']] + ['coursework']
 
 # ---------------------------------------------------------------- 2. assets
 css_dir, js_dir = REPO / 'assets/css/v4', REPO / 'assets/js/v4'
@@ -164,14 +162,13 @@ def common(s):
     s = re.sub(r'<nav class="proto-switch".*?</nav>', '', s, flags=re.S)
     for name in ('icons.css', 'polish.css', 'fonts3.css'):
         s = re.sub(rf'href="(?:\.\./)?{name}"', f'href="/assets/css/v4/{name}?v={ver("css/v4/" + name)}"', s)
-    s = s.replace('/.impeccable/mocks/proto/icons-mesh/', '/assets/img/projects/')
     assert '.impeccable' not in s, re.findall(r'.{40}\.impeccable.{40}', s)[:3]
     return s
 
 
 def head_swap(s, old):
     """Replace the prototype's head meta (charset .. title) with the v4 basics plus the live page's SEO tags."""
-    s = re.sub(r'<meta charset="utf-8">.*?</title>', lambda m: V4_HEAD + seo_head(old), s, count=1, flags=re.S | re.I)
+    s = sub_once(r'<meta charset="utf-8">.*?</title>', lambda m: V4_HEAD + seo_head(old), s, flags=re.S | re.I)
     return s
 
 
@@ -179,87 +176,72 @@ def head_swap(s, old):
 home = (STAGE / 'live4-vt.html').read_text()
 old_index = (REPO / 'index.html').read_text()
 home = common(home)
-home = home.replace('<html lang="en">', '<html lang="en-AU">', 1)   # Australian English, as every other page
+home = once(home, '<html lang="en">', '<html lang="en-AU">')   # Australian English, as every other page
 # Section eyebrows lose their numbers, and an eyebrow that only repeats its heading keeps just its colour swatch:
 # Isaac's rule against mono and uppercase label walls (10 Dec 2026)
-home = re.sub(r'(<p class="eyebrow"[^>]*>)\d{2} · ', r'\1', home)
+home = sub_once(r'(<p class="eyebrow"[^>]*>)\d{2} · ', r'\1', home, None)
 home = re.sub(r'(<p class="eyebrow")([^>]*>)([^<]+)(</p><h2[^>]*>)(\3)(?=[<\s])', lambda m: f'{m[1]} aria-hidden="true"{m[2]}{m[4]}{m[5]}', home)
-home = home.replace('</body>', '<footer class="site">© Isaac Johan Ziebarth. All rights reserved.</footer>\n</body>', 1)   # the home page had no footer (design audit 12)
+home = once(home, '</body>', '<footer class="site">© Isaac Johan Ziebarth. All rights reserved.</footer>\n</body>')   # the home page had no footer (design audit 12)
 home = head_swap(home, old_index)
-home = re.sub(r'<script src="live4-bit\.js\?v=\d+">', f'<script src="/assets/js/v4/home.js?v={ver("js/v4/home.js")}">', home)
-home = re.sub(r'<script type="module" src="ab3d\.js\?v=\d+"></script>', '', home)
-home = home.replace('</span> · drag to orbit</figcaption>', '</span></figcaption>')   # the render frames don't orbit
+home = sub_once(r'<script src="live4-bit\.js\?v=\d+">', f'<script src="/assets/js/v4/home.js?v={ver("js/v4/home.js")}">', home)
+home = sub_once(r'<script type="module" src="ab3d\.js\?v=\d+"></script>', '', home)
+home = once(home, '</span> · drag to orbit</figcaption>', '</span></figcaption>')   # the render frames don't orbit
 for n in ('space', 'rover3d'):
-    home = re.sub(rf'<script type="module" src="{n}\.js\?v=\d+">', f'<script type="module" src="/assets/js/v4/{n}.js?v={ver(f"js/v4/{n}.js")}">', home)
+    home = sub_once(rf'<script type="module" src="{n}\.js\?v=\d+">', f'<script type="module" src="/assets/js/v4/{n}.js?v={ver(f"js/v4/{n}.js")}">', home)
 # phones hide the 3D inset, so they skip three.js and the rover's meshes altogether (about 1.4 MB): the inset loads only
 # where it shows (phone audit, 19 Nov 2026)
 _r3 = re.search(r'<script type="module" src="(/assets/js/v4/rover3d\.js\?v=\w+)"></script>', home)
 assert _r3, 'rover3d script tag not found'
-home = home.replace(_r3[0], f'<script type="module">if (matchMedia("(min-width: 701px)").matches) import("{_r3[1]}");</script>')
-home = re.sub(r'<template id="ic-[\w-]+">.*?</template>', '', home, flags=re.S)
+home = once(home, _r3[0], f'<script type="module">if (matchMedia("(min-width: 701px)").matches) import("{_r3[1]}");</script>')
+home = sub_once(r'<template id="ic-[\w-]+">.*?</template>', '', home, None, flags=re.S)
 # labelled divs need a role for their label to count (HTML checker): the 3D inset is a picture, the wire key a group
-home = home.replace('<div id="eye" data-keep aria-label=', '<div id="eye" data-keep role="img" aria-label=')
-home = home.replace('<div class="wires" aria-label=', '<div class="wires" role="group" aria-label=')
+home = once(home, '<div id="eye" data-keep aria-label=', '<div id="eye" data-keep role="img" aria-label=')
+home = once(home, '<div class="wires" aria-label=', '<div class="wires" role="group" aria-label=')
 home = re.sub(r'<canvas id="(arena|la|sol|mini)"( [^>]*)?aria-label=', lambda m: m[0].replace('aria-label=', 'role="img" aria-label=', 1) if 'role=' not in m[0] else m[0], home)
-home = re.sub(r'href="vt/coursework\.html', 'href="projects/coursework.html', home)
-home = re.sub(r'"vt/([\w-]+)\.html', r'"projects/\1.html', home)
-home = home.replace('vt\\/', 'projects\\/')
-home = home.replace('/* Card-to-page view transitions (prototype). Card titles are real links to vt/<slug>.html;', '/* Card-to-page view transitions. Card titles are real links to projects/<slug>.html;')
-assert 'vt/' not in re.sub(r'<script[^>]*>.*?</script>', '', home, flags=re.S) or True
+home = sub_once(r'href="vt/coursework\.html', 'href="projects/coursework.html', home, None)
+home = sub_once(r'"vt/([\w-]+)\.html', r'"projects/\1.html', home, None)
+home = once(home, 'vt\\/', 'projects\\/', None)
+home = once(home, '/* Card-to-page view transitions (prototype). Card titles are real links to vt/<slug>.html;', '/* Card-to-page view transitions. Card titles are real links to projects/<slug>.html;')
 # the inline style block moves to its own file (cached across visits)
 styles = re.findall(r'<style>(.*?)</style>', home, flags=re.S)
 big = max(styles, key=len)
 (css_dir / 'home.css').write_text(big)
 V['css/v4/home.css'] = short_hash(css_dir / 'home.css')
-home = home.replace(f'<style>{big}</style>', f'<link rel="stylesheet" href="/assets/css/v4/home.css?v={V["css/v4/home.css"]}">', 1)
+home = once(home, f'<style>{big}</style>', f'<link rel="stylesheet" href="/assets/css/v4/home.css?v={V["css/v4/home.css"]}">')
 small = [x for x in re.findall(r'<style>(.*?)</style>', home, flags=re.S)]
 (css_dir / 'home-links.css').write_text('\n'.join(small))
 V['css/v4/home-links.css'] = short_hash(css_dir / 'home-links.css')
 home = re.sub(r'<style>.*?</style>', '', home, flags=re.S)
-home = home.replace('</head>', f'<link rel="stylesheet" href="/assets/css/v4/home-links.css?v={V["css/v4/home-links.css"]}">\n</head>', 1)
+home = once(home, '</head>', f'<link rel="stylesheet" href="/assets/css/v4/home-links.css?v={V["css/v4/home-links.css"]}">\n</head>')
 (REPO / 'index.html').write_text(home)
 
 # the project pages and coursework
-page_css = None
+page_css, OLD = None, {}
 for slug in SLUGS:
     s = (STAGE / 'vt' / f'{slug}.html').read_text()
-    old = (REPO / 'projects' / f'{slug}.html').read_text()
+    old = OLD[slug] = (REPO / 'projects' / f'{slug}.html').read_text()
     s = re.sub(r'<p class="old">.*?</p>', '', s, flags=re.S)
     s = common(s)
     s = head_swap(s, old)
-    s = s.replace('../live4-vt.html', '../index.html')
-    s = s.replace(' style="view-transition-name:hero-icon"', ' data-vt="icon"').replace(' style="view-transition-name:hero-title"', ' data-vt="title"')
-    s = s.replace('</body>', '<script src="/assets/js/site.js" defer></script>\n</body>', 1)   # board map, figure frames
-    s = s.replace('<footer>Prototype page for the real build: the template from the 19 Nov architecture plan. © Isaac Johan Ziebarth. All rights reserved.</footer>',
-                  '<footer>© Isaac Johan Ziebarth. All rights reserved.</footer>')
-    s = re.sub(r'<style>(.*?)</style>', lambda m: '<link rel="stylesheet" href="/assets/css/v4/page.css?v=PAGECSS">', s, count=1, flags=re.S) if True else s
+    s = once(s, '../live4-vt.html', '../index.html', None)
+    s = once(s, ' style="view-transition-name:hero-title"', ' data-vt="title"')
+    if slug != 'coursework':   # the coursework page has no hero icon
+        s = once(s, ' style="view-transition-name:hero-icon"', ' data-vt="icon"')
+    s = once(s, '</body>', '<script src="/assets/js/site.js" defer></script>\n</body>')   # board map, figure frames
+    s = once(s, '<footer>Prototype page for the real build: the template from the 19 Nov architecture plan. © Isaac Johan Ziebarth. All rights reserved.</footer>',
+             '<footer>© Isaac Johan Ziebarth. All rights reserved.</footer>')
+    assert '<style>' in s, slug
+    s = re.sub(r'<style>(.*?)</style>', '<link rel="stylesheet" href="/assets/css/v4/page.css?v=PAGECSS">', s, count=1, flags=re.S)   # the first: build8's PAGE_CSS
     if page_css is None:
         page_css = re.search(r'<style>(.*?)</style>', (STAGE / 'vt' / f'{slug}.html').read_text(), re.S).group(1)
     assert 'Prototype page' not in s and 'prototype' not in s.lower().split('</head>')[0], slug
     (REPO / 'projects' / f'{slug}.html').write_text(s)
-# the write-ups keep a few of the old site's components (the OSIRIS board map, spec tables, hidden labels): their rules
-# come along from style.css, with the old colour tokens they use (their names don't clash with v4's)
-def top_blocks(css):
-    out, i, depth, start = [], 0, 0, 0
-    css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
-    for i, ch in enumerate(css):
-        if ch == '{':
-            depth += 1
-        elif ch == '}':
-            depth -= 1
-            if depth == 0:
-                out.append(css[start:i + 1].strip()); start = i + 1
-    return out
-OLD = (REPO / 'assets/css/style.css').read_text()
-WANT = re.compile(r'\.visually-hidden|\.spec\b|\.board-map|\.bm-|\.fig-open')
-lifted = [b for b in top_blocks(OLD) if b.startswith(':root') or WANT.search(b.split('{', 1)[0]) or (b.startswith('@media') and WANT.search(b))]
-page_css += '\n/* lifted from style.css for the write-ups (build_v4.py) */\n' + '\n'.join(lifted) + '\n'
-page_css += '[data-vt="icon"]{view-transition-name:hero-icon}[data-vt="title"]{view-transition-name:hero-title}\n'
+# build8's PAGE_CSS also carries the old site's components the write-ups use (the OSIRIS board map, spec tables)
 (css_dir / 'page.css').write_text(page_css)
 V['css/v4/page.css'] = short_hash(css_dir / 'page.css')
 for slug in SLUGS:
     p = REPO / 'projects' / f'{slug}.html'
-    p.write_text(p.read_text().replace('page.css?v=PAGECSS', f'page.css?v={V["css/v4/page.css"]}'))
+    p.write_text(once(p.read_text(), 'page.css?v=PAGECSS', f'page.css?v={V["css/v4/page.css"]}'))
 
 # coursework cards get small thumbnails (the figures themselves are about 1400 px wide), made here from those figures
 from PIL import Image
@@ -307,6 +289,26 @@ page404 = f"""<!doctype html>
 """
 assert 'name="robots" content="noindex"' in page404
 (REPO / '404.html').write_text(page404)
+
+# ---------------------------------------------------------------- 4. check that v4 kept the content
+# Every section, fact row, figure and image of build_site.py's pages must survive on the v4 pages, every project needs
+# a card on the home page, and nothing may point back at the prototypes.
+lost = []
+for slug in SLUGS:
+    old, new = OLD[slug], (REPO / 'projects' / f'{slug}.html').read_text()
+    main = old[old.index('<main'):old.index('</main>')]
+    lost += [f'{slug}: section #{x}' for x in re.findall(r'<h2 id="([^"]+)"', main) if f'<h2 id="{x}"' not in new]
+    lost += [f'{slug}: fact row {x!r}' for x in re.findall(r'<dt>(.*?)</dt>', main) if f'<dt>{x}</dt>' not in new]
+    lost += [f'{slug}: {x}' for x in sorted(set(re.findall(r'assets/(?:figures|img)/[^"?#\s]+', main))) if f'/{x}' not in new]
+lost += [f'home: no card for {slug}' for slug in SLUGS[:-1] if f'href="projects/{slug}.html"' not in home]
+for f in [REPO / 'index.html', REPO / '404.html'] + [REPO / 'projects' / f'{x}.html' for x in SLUGS] + sorted(css_dir.iterdir()) + sorted(js_dir.iterdir()):
+    lost += [f'{f.relative_to(REPO)}: contains {x!r}' for x in ('vt/', '.impeccable', '(prototype)') if x in f.read_text()]
+# known gaps, each to be fixed or accepted: build8 drops a page's lead figure because the figure panel shows it, but the
+# weather station's lead is a different picture (the lid-off render) from its panel's exploded view
+KNOWN = {'weather-station: assets/img/projects/weather-station-open.jpg'}
+lost = [x for x in lost if x not in KNOWN]
+if lost:
+    sys.exit('v4 lost content from the build_site pages:\n  ' + '\n  '.join(lost))
 
 print('v4: index.html,', len(SLUGS), 'pages,', len(list(css_dir.iterdir())), 'css,', len(list(js_dir.iterdir())), 'js,',
       sum(1 for _ in (models / 'theseus3d').glob('*.stl')), 'meshes')

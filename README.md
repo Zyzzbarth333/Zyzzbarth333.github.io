@@ -56,7 +56,8 @@ recorded drive of an autonomous car, run in Lichtblick with the car's own Foxglo
 | `404.html` | The page Pages serves for a missing path |
 | `sitemap.xml`, `robots.txt` | Search engine basics; every published page has a canonical link |
 | `site.webmanifest`, `favicon.ico` | Browser icon and manifest |
-| `assets/css/style.css` | All styles. Colours, fonts and spacing are tokens on `:root` |
+| `assets/css/v4/` | All styles: the home and project pages, the card icons and the fonts. Colours and fonts are tokens on `:root` |
+| `assets/js/v4/` | The home page's scripts: the rover, the space view and the 3D inset |
 | `assets/js/site.js` | Scroll fade-ins, embedded-figure sizing and the card icons' motion |
 | `assets/figures/` | Interactive figures, each a standalone page embedded in a project page |
 | `assets/img/` | Photos, renders and the card icons (`projects/*-icon.svg`) |
