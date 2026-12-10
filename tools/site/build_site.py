@@ -398,15 +398,15 @@ PROJECTS = [
         # estimator off the page regardless. Facts: CV chat's other-projects-facts.md, 10 Nov 2026.
         slug='airbrakes', card=P + 'airbrakes-icon.svg', card_alt='The FHC-1 airbrake module, a cylindrical bay with four flaps',
         kicker='UQ Space · simulation study · 2026', title='Airbrake control simulation', team=True,
-        summary="Four apogee controllers flown on 200 simulated flights of UQ Space's Hera rocket in the team's launch-day conditions, after fixing the rocket model they fly on.",
-        outcome="A Python simulation for airbrakes that trim a rocket's apogee to a target; I wrote it and its controllers for UQ Space. On the 178 of 200 simulated flights of the team's Hera rocket where a 2,900 m target was reachable, three of the four controllers missed it by about **4 m RMS** (root mean square) with perfect state knowledge, against 20.9 m for bang-bang. Everything is simulation: no airbrake has been built.",
+        summary="Four apogee controllers flown on 200 simulated flights of UQ Space's Hera rocket, on the pad air its flights logged, after fixing the rocket model they fly on.",
+        outcome="A Python simulation for airbrakes that trim a rocket's apogee to a target; I wrote it and its controllers for UQ Space. On the 183 of 200 simulated flights of the team's Hera rocket where the 3,048 m (10,000 ft) competition target was reachable, flown on the pad pressure the flights logged, three of the four controllers missed it by **5.0 to 5.5 m RMS** (root mean square) with perfect state knowledge, against 20.4 m for bang-bang. Everything is simulation: no airbrake has been built.",
         facts=[('My role', "Wrote the simulation and the controllers, and reviewed the team's original rocket model"),
                ('When', 'Oct 2026 – present'),
                ('Tools', 'Python, RocketPy, OpenRocket, six-degree-of-freedom (6-DOF) Monte Carlo simulation'),
                ('Code', 'Not published')],
         lead=dict(embed='airbrakes-controllers.html', ratio=1.75,
-                  title='Apogee miss for each of four controllers on the 178 reachable simulated flights, one dot per flight',
-                  cap="Each controller flew the same 200 randomised 6-DOF flights of Hera to a 2,900 m target, in the team's OpenRocket launch-day conditions. Each dot is one of the 178 flights where the target was reachable: 21 fell short even with the brakes shut, and 1 overshot with them fully open. Point at or tap a dot to see that flight under all four controllers. The controllers had perfect state knowledge and the brake drag is an assumed model, so the study compares controllers; it doesn't predict a real flight."),
+                  title='Apogee miss for each of four controllers on the 178 reachable flights of the launch-day-air run, one dot per flight',
+                  cap="This is the run in the team's OpenRocket launch-day air, aimed at 2,900 m: each controller flew the same 200 randomised 6-DOF flights of Hera. Each dot is one of the 178 flights where the target was reachable: 21 fell short even with the brakes shut, and 1 overshot with them fully open. Point at or tap a dot to see that flight under all four controllers. The controllers had perfect state knowledge and the brake drag is an assumed model, so the study compares controllers; it doesn't predict a real flight."),
         sections=[
             ('The problem', "<p>Airbrakes let a rocket shed speed during its coast so it reaches a target apogee instead of overshooting it. Before building any hardware, the team needed to know which controller to fly and what it would take to fly it well.</p>"),
             ('What I did', ul([
@@ -417,7 +417,7 @@ PROJECTS = [
         ],
         figures=[],
         after=[
-            ('Result', "<p>Over the 178 flights where the target was reachable, with the controllers given perfect state knowledge, the RMS miss was 3.7 m for PI, 3.8 m for target solve, 4.0 m for MPC and 20.9 m for bang-bang. The top three are within 0.3 m of each other, so tuning mattered more than the choice of controller.</p><p>On the pad pressure the flights actually logged, and aimed at the 3,048 m (10,000 ft) competition target, the same three controllers missed by 5.0 to 5.5 m RMS over 183 reachable flights, against 20.4 m for bang-bang, in the same order.</p>"),
+            ('Result', "<p>Aimed at the 3,048 m (10,000 ft) competition target, on the pad pressure the flights actually logged and with the controllers given perfect state knowledge, the RMS miss over the 183 reachable flights was 5.0 m for PI, 5.2 m for target solve, 5.5 m for MPC and 20.4 m for bang-bang. The top three are within 0.5 m of each other, so tuning mattered more than the choice of controller.</p><p>In the team's OpenRocket launch-day air, aimed at 2,900 m, the same controllers missed by 3.7, 3.8, 4.0 and 20.9 m RMS over 178 reachable flights, in the same order. The figure above shows that run.</p>"),
             ('What went wrong', ul([
                 ('No brake data yet:', "the brake drag is an assumed flat-plate model, because there is no wind-tunnel or computational fluid dynamics (CFD) data, so the brakes' real authority is uncertain."),
                 ('The model flies low:', "real flights of the team's rockets went 2.6 to 5.6% higher than their launch-day simulations, so the model needs correcting against flight data before it can predict one. Part of the gap is the sims' air: they start from 100.4 kPa at the pad, where the flights logged 86.1 kPa, so the simulated air is about 17% too dense."),
