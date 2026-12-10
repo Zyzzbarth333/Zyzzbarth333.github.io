@@ -418,7 +418,7 @@ PROJECTS = [
         ],
         figures=[],
         after=[
-            ('Result', "<p>Over the 178 flights where the target was reachable, with the controllers given perfect state knowledge, the RMS miss was 3.7 m for PI, 3.8 m for target solve, 4.0 m for MPC and 20.9 m for bang-bang. The top three are within 0.3 m of each other, so tuning mattered more than the choice of controller.</p>"),
+            ('Result', "<p>Over the 178 flights where the target was reachable, with the controllers given perfect state knowledge, the RMS miss was 3.7 m for PI, 3.8 m for target solve, 4.0 m for MPC and 20.9 m for bang-bang. The top three are within 0.3 m of each other, so tuning mattered more than the choice of controller.</p><p>On the pad pressure the flights actually logged, and aimed at the 3,048 m (10,000 ft) competition target, the same three controllers missed by 5.0 to 5.5 m RMS over 183 reachable flights, against 20.4 m for bang-bang, in the same order.</p>"),
             ('What went wrong', ul([
                 ('No brake data yet:', "the brake drag is an assumed flat-plate model, because there is no wind-tunnel or computational fluid dynamics (CFD) data, so the brakes' real authority is uncertain."),
                 ('The model flies low:', "real flights of the team's rockets went 2.6 to 5.6% higher than their launch-day simulations, so the model needs correcting against flight data before it can predict one. Part of the gap is the sims' air: they start from 100.4 kPa at the pad, where the flights logged 86.1 kPa, so the simulated air is about 17% too dense."),
