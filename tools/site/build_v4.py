@@ -180,6 +180,10 @@ home = (STAGE / 'live4-vt.html').read_text()
 old_index = (REPO / 'index.html').read_text()
 home = common(home)
 home = home.replace('<html lang="en">', '<html lang="en-AU">', 1)   # Australian English, as every other page
+# Section eyebrows lose their numbers, and an eyebrow that only repeats its heading keeps just its colour swatch:
+# Isaac's rule against mono and uppercase label walls (10 Dec 2026)
+home = re.sub(r'(<p class="eyebrow"[^>]*>)\d{2} · ', r'\1', home)
+home = re.sub(r'(<p class="eyebrow")([^>]*>)([^<]+)(</p><h2[^>]*>)(\3)(?=[<\s])', lambda m: f'{m[1]} aria-hidden="true"{m[2]}{m[4]}{m[5]}', home)
 home = home.replace('</body>', '<footer class="site">© Isaac Johan Ziebarth. All rights reserved.</footer>\n</body>', 1)   # the home page had no footer (design audit 12)
 home = head_swap(home, old_index)
 home = re.sub(r'<script src="live4-bit\.js\?v=\d+">', f'<script src="/assets/js/v4/home.js?v={ver("js/v4/home.js")}">', home)

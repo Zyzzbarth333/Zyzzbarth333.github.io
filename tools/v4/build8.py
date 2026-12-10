@@ -246,7 +246,7 @@ def page(slug):
 
 
 RAIL_STYLE = """<style>
-.rail{font:500 13px/1.45 var(--mono);margin:0 0 18px}.rail-h{font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 6px;font-size:12px}
+.rail{font:400 14px/1.45 Sanchez,Georgia,serif;margin:0 0 18px}.rail-h{font-weight:600;color:var(--mute);margin:0 0 6px;font-size:14px}
 .rail ol{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:2px}.rail a{display:block;padding:5px 8px;color:var(--ink);text-decoration:none;border-left:2px solid transparent}
 .rail a:hover{background:var(--paper2,#E1DED5)}.rail a[aria-current]{border-left-color:var(--ink);font-weight:600;background:transparent}
 .rail-all a[aria-current=page]{color:var(--ind,#2E1499)}
