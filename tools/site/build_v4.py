@@ -1,9 +1,9 @@
 """Build the Live v4 design into the site repo (19 Nov 2026).
 
 Usage: python3 -I build_v4.py <repo>
-Run build_site.py <repo> first: its pages are the content (facts-gated), and v4 is generated from them by the
-page builders in tools/v4 (content.py, build7.py, build8.py), so the facts stay in
-one place. This script then turns the prototype output into production files:
+It runs build_site.py <repo> first: those pages are the content (facts-gated), and v4 is generated from them by the
+page builders in tools/v4 (content.py, build7.py, build8.py), so the facts stay in one place.
+This script then turns the prototype output into production files:
 
   index.html                    the Live v4 home with the bit rover (Isaac, 19 Nov), card titles linking to the pages
   projects/<slug>.html          the v4 project pages, each with its full write-up; projects/coursework.html likewise
@@ -54,6 +54,9 @@ def short_hash(p):
 
 
 # ---------------------------------------------------------------- 1. run the prototype builders on this repo's pages
+# build_site's pages first, every time: this script overwrites them with v4 pages, so a second run would read its own
+# output (and crash) instead of the content
+run(sys.executable, '-I', Path(__file__).resolve().parent / 'build_site.py', REPO)
 if STAGE.exists():
     shutil.rmtree(STAGE)
 shutil.copytree(PROTO, STAGE, ignore=shutil.ignore_patterns('__pycache__', 'animation-plans', 'live[0-3]*', 'archive-v3*'))
