@@ -248,16 +248,26 @@ const marker = (id) => {
 // Phones get a tighter frame round the parts, with the lid lifted more steeply (height is cheap on a phone, width is
 // not), so the station fills the width.
 const PHONE_LIFT = { lid: [-20, -20, 120], boards: [0, 0, 50] };
-const PHONE_BOX = (() => {
-  const pts = [
-    ...ASSEMBLED,
-    ...lifted(k.boxCorners(BOX, TOP - 4, TOP + LID_H), PHONE_LIFT.lid),
-    ...lifted([...circleAt(ANT, 1.6, ANT_TOP), ...k.boxCorners(BME, 13, 13 + 25.4)], PHONE_LIFT.boards),
-  ].map((p) => at(p)).map(([x, y]) => [WIDTH - x, y]);   // the drawing is mirrored about the frame's centre line
-  const xs = pts.map(([x]) => x), ys = pts.map(([, y]) => y), m = 14;
+// Each layout has two frames: one round the parts taken apart, and a closer one round the assembled station, padded
+// to the same shape. The view moves from one to the other as the lid lifts, so the station fills the figure at rest
+// and the camera pulls back to show it apart, without the frame changing size on the page.
+const frameAround = (pts, m) => {
+  const flat = pts.map((p) => at(p)).map(([x, y]) => [WIDTH - x, y]);   // the drawing is mirrored about the frame's centre line
+  const xs = flat.map(([x]) => x), ys = flat.map(([, y]) => y);
   const x0 = Math.min(...xs) - m, y0 = Math.min(...ys) - m;
-  return [x0, y0, Math.max(...xs) + m - x0, Math.max(...ys) + m - y0].map((v) => +v.toFixed(1));
-})();
+  return [x0, y0, Math.max(...xs) + m - x0, Math.max(...ys) + m - y0];
+};
+const framesFor = (lift, m) => {
+  const apart = frameAround([
+    ...ASSEMBLED,
+    ...lifted(k.boxCorners(BOX, TOP - 4, TOP + LID_H), lift.lid),
+    ...lifted([...circleAt(ANT, 1.6, ANT_TOP), ...k.boxCorners(BME, 13, 13 + 25.4)], lift.boards),
+  ], m);
+  const [x, y, w, h] = frameAround(ASSEMBLED, m), a = apart[2] / apart[3];
+  const rest = w / h < a ? [x - (h * a - w) / 2, y, h * a, h] : [x, y - (w / a - h) / 2, w, w / a];
+  return { rest: rest.map((v) => +v.toFixed(1)), apart: apart.map((v) => +v.toFixed(1)) };
+};
+const FRAMES = { wide: framesFor(LIFT, 18), phone: framesFor(PHONE_LIFT, 14) };
 const svg = k.figureSvg({
   width: WIDTH, height: HEIGHT,
   label: "The launch-site weather station's parts, placed as in its Fusion design: a 3D-printed enclosure holding an Arduino Mega 2560, the SEN0186 weather-kit adapter behind it, a microSD breakout, a raised Heltec WiFi LoRa 32 V3 radio board whose antenna rises through the lid, and a BME280 breakout standing on the right wall behind a vent. The Arduino Mega, which runs the firmware, is the part in red. Hovering lifts the lid and then the boards out of the box.",
@@ -287,7 +297,7 @@ const PARTS = {
 const live = `
 const P = ${JSON.stringify(P)};
 const LIFTS = { wide: ${JSON.stringify(LIFT)}, phone: ${JSON.stringify(PHONE_LIFT)} };
-const BOXES = { wide: "0 0 ${WIDTH} ${HEIGHT}", phone: "${PHONE_BOX.join(" ")}" };
+const FRAMES = ${JSON.stringify(FRAMES)};
 const PARTS = ${JSON.stringify(PARTS)};
 const ORDER = ${JSON.stringify(ORDER)};
 const stage = document.querySelector(".iso-stage");
@@ -296,14 +306,15 @@ const lidEls = [...svg.querySelectorAll(".ws-lid")];
 const innerMarks = [...svg.querySelectorAll(".ws-mark[data-inner]")];
 const nums = [...svg.querySelectorAll(".ws-num")];
 const phoneQ = matchMedia("(max-width: 600px)");
-let LIFT = LIFTS.wide;
-// the numbers stay about 11 px on screen whatever the frame's scale (counter-mirrored, as the drawing is mirrored)
+let LIFT = LIFTS.wide, FRAME = FRAMES.wide, px = 0;
+// The frame keeps the apart view's shape; on wide screens it is at most 600 px tall.
 function fit() {
   const phone = phoneQ.matches;
   LIFT = phone ? LIFTS.phone : LIFTS.wide;
-  svg.setAttribute("viewBox", phone ? BOXES.phone : BOXES.wide);
-  const ppu = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
-  if (ppu) nums.forEach((g) => g.setAttribute("transform", "scale(" + (-1 / ppu).toFixed(3) + " " + (1 / ppu).toFixed(3) + ")"));
+  FRAME = phone ? FRAMES.phone : FRAMES.wide;
+  const [, , w, h] = FRAME.apart;
+  Object.assign(svg.style, { display: "block", aspectRatio: w + " / " + h, height: "auto", margin: "0 auto", width: phone ? "100%" : "min(100%, " + Math.round(600 * w / h) + "px)" });
+  px = svg.getBoundingClientRect().width;
   place();
 }
 const boardEls = [...svg.querySelectorAll(".ws-boards")];
@@ -335,6 +346,13 @@ function pick(id) {
 }
 function place() {
   const l = springs.lid.x, b = springs.boards.x;
+  // the view follows the parts out: assembled frame at rest, apart frame once the lid is up
+  const e = Math.max(0, Math.min(1, Math.max(l, b)));
+  const vb = FRAME.rest.map((v, i) => v + (FRAME.apart[i] - v) * e);
+  svg.setAttribute("viewBox", vb.map((v) => v.toFixed(2)).join(" "));
+  // the numbers stay about 11 px on screen whatever the view's scale (counter-mirrored, as the drawing is mirrored)
+  const ppu = px / vb[2];
+  if (ppu) nums.forEach((g) => g.setAttribute("transform", "scale(" + (-1 / ppu).toFixed(3) + " " + (1 / ppu).toFixed(3) + ")"));
   const tl = l > 0.0005 ? translateAlong(P, LIFT.lid.map((v) => v * l)) : "";
   lidEls.forEach((g) => (tl ? g.setAttribute("transform", tl) : g.removeAttribute("transform")));
   const t = b > 0.0005 ? translateAlong(P, LIFT.boards.map((v) => v * b)) : "";

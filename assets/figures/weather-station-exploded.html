@@ -843,7 +843,7 @@ const ISO_CSS = `
 
 const P = {"origin":[339.93937580251105,276.9254455278568],"scale":1.1786934138244956,"azimuth":-50,"elevation":30};
 const LIFTS = { wide: {"lid":[-60,-60,96],"boards":[0,0,58]}, phone: {"lid":[-20,-20,120],"boards":[0,0,50]} };
-const BOXES = { wide: "0 0 640 488", phone: "92.9 -30.7 412.1 396.2" };
+const FRAMES = {"wide":{"rest":[131,105.4,378.1,277.2],"apart":[4.9,0,504.1,369.6]},"phone":{"rest":[135,66.1,370.1,355.8],"apart":[92.9,-30.7,412.1,396.2]}};
 const PARTS = {"lid":"Enclosure lid · 3D-printed in ASA, screwed to the base","base":"Enclosure base · ASA, with a pole clamp, screw tabs and a vent housing for the BME280","mega":"Arduino Mega 2560 · reads the weather kit and the BME280, logs every row to SD","converter":"SEN0186 converter · wind and rain sensors plug in by RJ11; one UART line to the Mega","heltec":"Heltec WiFi LoRa 32 V3 · raised on its headers; relays each row to the ground station on 915 MHz","bme":"BME280 breakout · on the right wall behind a vent; pressure, temperature and humidity over I2C","sd":"microSD breakout · the local log, written before anything is sent"};
 const ORDER = ["lid","mega","converter","heltec","bme","sd","base"];
 const stage = document.querySelector(".iso-stage");
@@ -852,14 +852,15 @@ const lidEls = [...svg.querySelectorAll(".ws-lid")];
 const innerMarks = [...svg.querySelectorAll(".ws-mark[data-inner]")];
 const nums = [...svg.querySelectorAll(".ws-num")];
 const phoneQ = matchMedia("(max-width: 600px)");
-let LIFT = LIFTS.wide;
-// the numbers stay about 11 px on screen whatever the frame's scale (counter-mirrored, as the drawing is mirrored)
+let LIFT = LIFTS.wide, FRAME = FRAMES.wide, px = 0;
+// The frame keeps the apart view's shape; on wide screens it is at most 600 px tall.
 function fit() {
   const phone = phoneQ.matches;
   LIFT = phone ? LIFTS.phone : LIFTS.wide;
-  svg.setAttribute("viewBox", phone ? BOXES.phone : BOXES.wide);
-  const ppu = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
-  if (ppu) nums.forEach((g) => g.setAttribute("transform", "scale(" + (-1 / ppu).toFixed(3) + " " + (1 / ppu).toFixed(3) + ")"));
+  FRAME = phone ? FRAMES.phone : FRAMES.wide;
+  const [, , w, h] = FRAME.apart;
+  Object.assign(svg.style, { display: "block", aspectRatio: w + " / " + h, height: "auto", margin: "0 auto", width: phone ? "100%" : "min(100%, " + Math.round(600 * w / h) + "px)" });
+  px = svg.getBoundingClientRect().width;
   place();
 }
 const boardEls = [...svg.querySelectorAll(".ws-boards")];
@@ -891,6 +892,13 @@ function pick(id) {
 }
 function place() {
   const l = springs.lid.x, b = springs.boards.x;
+  // the view follows the parts out: assembled frame at rest, apart frame once the lid is up
+  const e = Math.max(0, Math.min(1, Math.max(l, b)));
+  const vb = FRAME.rest.map((v, i) => v + (FRAME.apart[i] - v) * e);
+  svg.setAttribute("viewBox", vb.map((v) => v.toFixed(2)).join(" "));
+  // the numbers stay about 11 px on screen whatever the view's scale (counter-mirrored, as the drawing is mirrored)
+  const ppu = px / vb[2];
+  if (ppu) nums.forEach((g) => g.setAttribute("transform", "scale(" + (-1 / ppu).toFixed(3) + " " + (1 / ppu).toFixed(3) + ")"));
   const tl = l > 0.0005 ? translateAlong(P, LIFT.lid.map((v) => v * l)) : "";
   lidEls.forEach((g) => (tl ? g.setAttribute("transform", tl) : g.removeAttribute("transform")));
   const t = b > 0.0005 ? translateAlong(P, LIFT.boards.map((v) => v * b)) : "";
