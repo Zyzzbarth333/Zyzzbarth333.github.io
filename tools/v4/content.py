@@ -1,7 +1,25 @@
 """Extract the live site's real content into one dict for the direction prototypes (read-only)."""
-import html, json, re
+import html, json, os, re
 from pathlib import Path
-ROOT = Path.home() / 'Zyzzbarth333.github.io'
+# the site repo whose build_site.py pages are the content: build_v4.py sets PORTFOLIO_REPO; otherwise this checkout
+ROOT = Path(os.environ.get('PORTFOLIO_REPO') or Path(__file__).resolve().parents[2])
+
+
+def once(s, old, new, n=1):
+    """s with old replaced by new, stopping the build unless old occurs exactly n times (n=None: at least once), so
+    a patch can't miss quietly."""
+    k = s.count(old)
+    if (k == 0) if n is None else (k != n):
+        raise SystemExit(f'patch expected {n or "some"} of {old[:90]!r}, found {k}')
+    return s.replace(old, new)
+
+
+def sub_once(pattern, repl, s, n=1, flags=0):
+    """re.sub that stops the build unless the pattern matches exactly n times (n=None: at least once)."""
+    out, k = re.subn(pattern, repl, s, flags=flags)
+    if (k == 0) if n is None else (k != n):
+        raise SystemExit(f'patch expected {n or "some"} of /{pattern[:90]}/, found {k}')
+    return out
 FIG = {'theseus': 'theseus-map.html', 'havoc2-cosmos': 'havoc2-flight.html', 'osiris': 'osiris-v0-kicad.html',
        'airbrakes': 'airbrakes-controllers.html', 'digital-orrery': 'orrery-porkchop.html',
        'weather-station': 'weather-station-exploded.html', 'errol': 'errol-lichtblick.html',
@@ -22,12 +40,6 @@ RESULT = {'theseus': '1st of 17', 'havoc2-cosmos': 'about 540 m, every frame pas
           'metr4810': 'steered cutter pod', 'crank-arm': '21% lighter', 'camera-mount': 'fitted in 4 weeks',
           'engg1100': '5 of 6 targets out'}
 
-# METR4810: the icon rebuilt from the real v195 meshes on 19 Nov (portfolio/figures/icons, metr4810_parts.py); its
-# render layers live in proto/icons-mesh/ until the real site build copies them to assets/img/projects/.
-# Theseus: the live body render includes the Theseus VI mount (not for publication); the prototypes use the render
-# without it until the live site is fixed.
-LAYER_OVERRIDE = {'theseus': ['theseus-body.webp']}
-ICON_OVERRIDE = {'metr4810': Path(__file__).resolve().parent / 'icon-override/metr4810-icon.svg'}
 
 def text(s):
     return html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', s))).strip()
@@ -69,11 +81,6 @@ def load():
             from PIL import Image
             w, h = Image.open(ROOT / 'assets/img/projects' / IMG[slug]).size
             p['ratio'] = round(w / h, 3)
-        for layer in LAYER_OVERRIDE.get(slug, []):   # a corrected render layer (prototype only)
-            p['icon'] = p['icon'].replace(f'/assets/img/projects/{layer}', f'/.impeccable/mocks/proto/icons-mesh/{layer}')
-        if slug in ICON_OVERRIDE and ICON_OVERRIDE[slug].exists():   # a newer icon than the live site's (prototype only)
-            svg = ICON_OVERRIDE[slug].read_text().replace('href="assets/img/projects/', 'href="/.impeccable/mocks/proto/icons-mesh/')
-            p['icon'] = re.sub(r'<svg.*</svg>', lambda _: svg, p['icon'], count=1, flags=re.S)
         projects.append(p)
     cw = [{'title': text(t), 'href': 'vt/' + h.split('/', 1)[1], 'meta': text(mt)} for h, t, mt in
           re.findall(r'<li><a href="(projects/coursework\.html#[^"]+)">(.*?)</a><span class="meta">(.*?)</span></li>', s)]

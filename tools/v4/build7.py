@@ -76,12 +76,12 @@ SPACE = """<section id="space" aria-labelledby="sph"><div class="wrap"><p class=
 
 def home():
     h = B6.home()
-    def rep(a, b):
+    def rep(a, b, n=1):
         nonlocal h
-        assert a in h, a[:90]
-        h = h.replace(a, b, 1)
+        h = C.once(h, a, b, n)
     rep('<script type="importmap">', '<script type="importmap">')
-    h = h.replace('<style>', '<style>' + CSS4.replace('\\', '\\\\'), 1) if False else h.replace('</style>', CSS4 + '</style>', 1)
+    assert '</style>' in h
+    h = h.replace('</style>', CSS4 + '</style>', 1)   # into the first style block
     rep("""<p>I write software that flies, drives and finds its way. This rover runs frontier exploration with A* path planning, like Theseus V at the 2026 Australian Rover Challenge, where we placed 1st of 17. It keeps mapping new sectors for as long as you watch.</p>""",
         """<p>I write software that flies, drives and finds its way. Here is Theseus V, drawn to scale from its CAD, as it ran at the 2026 Australian Rover Challenge, where we placed 1st of 17: a Livox MID-360 maps, two 60° cameras find the markers, and A* plans round its own footprint. It keeps covering new sectors for as long as you watch.</p>""")
     rep('<div class="tip" id="tip" hidden></div>', '''<div class="tip" id="tip" hidden></div>
@@ -91,60 +91,58 @@ def home():
 <div id="eye" data-keep aria-label="3D view of the MID-360 point cloud from behind the rover"><span class="lbl">MID-360 cloud · 3D</span></div>
 <div class="sensors" aria-hidden="true"><span><i style="background:rgba(255,201,8,.5)"></i>cameras, 60° · 4 m</span><span><i style="background:#78C8FF"></i>latest LiDAR scan</span><span><i style="background:#2E1499"></i>LiDAR returns</span><span><i style="background:#c8b28a"></i>camera-coloured</span><span><i style="background:#BB0700;height:3px"></i>A* path</span></div>''')
     rep('<span class="mono">coins <b id="coins">0</b> · score <b id="score">0</b></span>', '<label class="livo"><input type="checkbox" id="livo" checked> colour from cameras</label><span class="mono">coins <b id="coins">0</b> · score <b id="score">0</b></span>')
-    h = re.sub(r'<section id="puzzle".*?</section>', SPACE, h, count=1, flags=re.S)
+    h = C.sub_once(r'<section id="puzzle".*?</section>', lambda _: SPACE, h, flags=re.S)
     # the header's five items, as settled in site-architecture-2026-11-19.md: Space is reached by scrolling
     rep('<nav aria-label="Main"><a href="#explore">Explore</a><a href="#projects">Projects</a><a href="#systems">Systems</a><a href="#puzzle">Puzzle</a><a href="#about">About</a><a href="#contact">Contact</a></nav>',
         '<nav aria-label="Main"><a href="#projects">Projects</a><a href="#systems">Systems</a><a href="#coursework">Coursework</a><a href="#about">About</a><a href="#contact">Contact</a></nav>')
     # coursework as its own section of cards after Projects (Isaac, 19 Nov 2026), replacing the terminal list in About
     D = B6.D if hasattr(B6, 'D') else C.load()
     cw = D['coursework']
-    h = re.sub(r'<div class="term">.*?</ul></div>', '', h, count=1, flags=re.S)
+    h = C.sub_once(r'<div class="term">.*?</ul></div>', '', h, flags=re.S)
     i = h.index('<section class="systems" id="systems"')
     h = h[:i] + ('<section id="coursework" aria-labelledby="cwh"><div class="wrap"><p class="eyebrow" style="--c:var(--leaf)">03 · Coursework</p>'
                  f'<h2 id="cwh">Coursework</h2><p class="intro">{len(cw)} pieces from my degree at UQ, newest first. Each says whether it was mine alone or a team effort.</p>'
                  + C.cw_cards(cw, 'vt/coursework.html') + '<p class="cwmore"><a class="btn" href="vt/coursework.html">All coursework write-ups</a></p></div></section>\n') + h[i:]
     for old, new in (('03 · Systems', '04 · Systems'), ('04 · Space', '05 · Space'), ('05 · About', '06 · About'), ('06 · Experience', '07 · Experience'), ('07 · Graduating', '08 · Graduating')):
-        h = h.replace(old, new, 1)
+        rep(old, new)
     rep('<span class="mono">drag the yellow target</span>', '<span class="mono">scrub along the graph · drag the yellow target</span>')
-    h = re.sub(r'<script src="live3\.js\?v=\d+"></script><script type="module" src="puzzle\.js\?v=\d+"></script><script type="module" src="ab3d\.js\?v=\d+"></script>',
-               lambda m: f'<script src="live4.js?v={V}"></script><script type="module" src="space.js?v={V}"></script><script type="module" src="ab3d.js?v={V}"></script><script type="module" src="rover3d.js?v={V}"></script>', h, count=1)
+    h = C.sub_once(r'<script src="live3\.js\?v=\d+"></script><script type="module" src="puzzle\.js\?v=\d+"></script><script type="module" src="ab3d\.js\?v=\d+"></script>',
+               lambda m: f'<script src="live4.js?v={V}"></script><script type="module" src="space.js?v={V}"></script><script type="module" src="ab3d.js?v={V}"></script><script type="module" src="rover3d.js?v={V}"></script>', h)
     assert 'live4.js' in h
-    h = h.replace('<title>Isaac Johan Ziebarth · Live v3</title>', '<title>Isaac Johan Ziebarth · Live v4</title>')
-    h = h.replace('<meta name="viewport" content="width=device-width,initial-scale=1">', '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F5F4F0"><meta name="color-scheme" content="light">', 1).replace('</style></head>', '</style><link rel="stylesheet" href="polish.css"><link rel="stylesheet" href="fonts3.css"></head>', 1)
+    rep('<title>Isaac Johan Ziebarth · Live v3</title>', '<title>Isaac Johan Ziebarth · Live v4</title>')
+    rep('<meta name="viewport" content="width=device-width,initial-scale=1">', '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F5F4F0"><meta name="color-scheme" content="light">')
+    rep('</style></head>', '</style><link rel="stylesheet" href="polish.css"><link rel="stylesheet" href="fonts3.css"></head>')
     # Three fonts (19 Nov, Isaac's pick): Barlow Condensed dropped; fonts3.css moves its labels to Chivo Mono caps.
-    assert 'family=Barlow+Condensed:wght@600;700&' in h
-    h = h.replace('family=Barlow+Condensed:wght@600;700&', '', 1)
-    h = h.replace("--head:'Barlow Condensed',Arial Narrow,sans-serif", "--head:'Chivo Mono',ui-monospace,monospace", 1)
-    h = re.sub(r'<nav class="proto-switch".*?</nav>', '<nav class="proto-switch" aria-label="Prototypes"><a href="live4.html" aria-current=page>Live v4</a><a href="live4-bit.html">Bit rover</a><a href="live4-ring.html">v4 archive</a><a href="archive-v3.html">v3 archive</a><a href="/.impeccable/mocks/archive-live/index.html">Old site</a><a href="project-havoc2.html">HAVOC-2 page</a></nav>', h, count=1, flags=re.S)
+    rep('family=Barlow+Condensed:wght@600;700&', '')
+    rep("--head:'Barlow Condensed',Arial Narrow,sans-serif", "--head:'Chivo Mono',ui-monospace,monospace")
+    h = C.sub_once(r'<nav class="proto-switch".*?</nav>', '<nav class="proto-switch" aria-label="Prototypes"><a href="live4.html" aria-current=page>Live v4</a><a href="live4-bit.html">Bit rover</a><a href="live4-ring.html">v4 archive</a><a href="archive-v3.html">v3 archive</a><a href="/.impeccable/mocks/archive-live/index.html">Old site</a><a href="project-havoc2.html">HAVOC-2 page</a></nav>', h, flags=re.S)
     return h
 
 
 def js():
     s = (HERE / 'live.js').read_text()
-    a, b, c, d, n = (s.find(m) for m in ('/* ---------- 1.', '/* ---------- 2.', '/* ---------- 3.', '/* ---------- 4.', '/* nav highlight */'))
-    shared = s[:a].replace("document.getElementById('f-x').onclick = () => dlg.close();\n  dlg.addEventListener", "if (dlg) { document.getElementById('f-x').onclick = () => dlg.close();\n  dlg.addEventListener")
-    shared = shared.replace("dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });", "dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); }); }")
-    flight = s[b:c].replace("(function flight() {\n", "(function flight() {\n    if (!document.getElementById('alt')) return;\n", 1)
-    wake = s[c:d].replace("'.prow'", "'.pcard'").replace('.prow', '.pcard').replace('show(r.dataset.slug), 140)', 'show(r.dataset.slug), 320)')
-    wake = wake.replace("(function wake() {\n", "(function wake() {\n    if (!document.getElementById('pv')) return;\n", 1)
+    a, b, c, d, n = (s.index(m) for m in ('/* ---------- 1.', '/* ---------- 2.', '/* ---------- 3.', '/* ---------- 4.', '/* nav highlight */'))
+    shared = C.once(s[:a], "document.getElementById('f-x').onclick = () => dlg.close();\n  dlg.addEventListener", "if (dlg) { document.getElementById('f-x').onclick = () => dlg.close();\n  dlg.addEventListener")
+    shared = C.once(shared, "dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });", "dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); }); }")
+    flight = C.once(s[b:c], "(function flight() {\n", "(function flight() {\n    if (!document.getElementById('alt')) return;\n")
+    wake = C.once(s[c:d], "'.prow'", "'.pcard'", 2)   # live.js's project rows are v4's cards
+    wake = C.once(wake, 'show(r.dataset.slug), 140)', 'show(r.dataset.slug), 320)')
+    wake = C.once(wake, "(function wake() {\n", "(function wake() {\n    if (!document.getElementById('pv')) return;\n")
     # the preview panel takes the shape of the figure it is showing (content.py's ratio)
     old = "t.textContent = p.title;"
-    assert old in wake
-    wake = wake.replace(old, "pv.style.aspectRatio = String(p.ratio || 16 / 11); pv.style.height = ''; " + old, 1)
+    wake = C.once(wake, old, "pv.style.aspectRatio = String(p.ratio || 16 / 11); pv.style.height = ''; " + old, 1)
     # a live figure page grows taller as the panel narrows, so once it loads the panel takes its real height (same
     # origin), up to the window; a taller figure is zoomed down to fit, never scrolled inside the panel (Isaac, 19 Nov
     # 2026: no scrolling windows); a very tall one is scaled to no less than 62% and clipped
     old = "if (el.tagName === 'IFRAME') { el.addEventListener('load', () => { el.dataset.ok = 1; if (cur === slug) el.classList.add('on'); }, { once: true }); if (el.dataset.ok) el.classList.add('on'); }"
-    assert old in wake
     fit = ("const fit = () => { try { const doc = el.contentDocument, d = doc.documentElement, b = doc.body, cap = Math.max(320, innerHeight - 230);"
            " el.style.transform = el.style.width = el.style.height = ''; d.style.overflow = 'hidden'; let h = Math.ceil(Math.max(d.scrollHeight, d.getBoundingClientRect().height));"
            " if (h > cap) { const k = Math.max(.62, cap / h); el.style.transformOrigin = '0 0'; el.style.transform = 'scale(' + k.toFixed(3) + ')'; el.style.width = el.style.height = (100 / k).toFixed(2) + '%'; h = cap; }"   # the frame is scaled, not its content, so pointer positions inside stay true; never below 62%, the rest is clipped
            " el.dataset.h = h; if (cur === slug) { pv.style.aspectRatio = 'auto'; pv.style.height = el.dataset.h + 'px'; } } catch (e) {} };")
-    wake = wake.replace(old, "if (el.tagName === 'IFRAME') { " + fit + " el.addEventListener('load', () => { el.dataset.ok = 1; if (cur === slug) el.classList.add('on'); fit(); setTimeout(fit, 1500); }, { once: true }); if (el.dataset.ok) { el.classList.add('on'); fit(); } }", 1)
+    wake = C.once(wake, old, "if (el.tagName === 'IFRAME') { " + fit + " el.addEventListener('load', () => { el.dataset.ok = 1; if (cur === slug) el.classList.add('on'); fit(); setTimeout(fit, 1500); }, { once: true }); if (el.dataset.ok) { el.classList.add('on'); fit(); } }", 1)
     # the header now links a page (Coursework) as well as sections, so only '#' links are watched
-    nav = s[n:].replace("links.forEach(a => { const s = document.querySelector(a.getAttribute('href')); if (s) io.observe(s); });",
+    nav = C.once(s[n:], "links.forEach(a => { const s = document.querySelector(a.getAttribute('href')); if (s) io.observe(s); });",
                         "links.forEach(a => { const h = a.getAttribute('href'); const s = h.startsWith('#') && document.querySelector(h); if (s) io.observe(s); });")
-    assert "h.startsWith('#')" in nav
     return shared + (HERE / ROVER).read_text() + '\n' + flight + wake + (HERE / 'live4-systems.js').read_text() + '\n  ' + nav
 
 
@@ -167,12 +165,12 @@ if __name__ == '__main__':
     if len(sys.argv) > 2: ROVER = sys.argv[2]
     (HERE / f'{out}.js').write_text(js())
     V = int((HERE / f'{out}.js').stat().st_mtime)
-    h = home().replace('live4.js?v=', f'{out}.js?v=')
+    h = C.once(home(), 'live4.js?v=', f'{out}.js?v=')
     if out.endswith('-worst') or out == 'live4': h = h.replace('</body>', '<nav class="dataswitch" aria-label="Test data (dev only)"><a href="live4.html"' + (' aria-current=page' if out == 'live4' else '') + '>Demo data</a><a href="live4-worst.html"' + (' aria-current=page' if out != 'live4' else '') + '>Worst case</a></nav><style>.dataswitch{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:98;display:flex;background:#e5e5e5;border-radius:8px;padding:3px;font:500 12px system-ui,sans-serif}.dataswitch a{padding:5px 10px;border-radius:6px;color:#333;text-decoration:none}.dataswitch a[aria-current]{background:#fff;box-shadow:0 1px 2px #0002}</style></body>', 1)
     if out == 'live4-bit':   # the bit-character rover (make_bit.py): same autonomy, v3's size and look, so not 'to scale'
-        h = h.replace('Here is Theseus V, drawn to scale from its CAD, as it ran at', 'Here is a pocket-sized Theseus V running the autonomy it ran at')
+        h = C.once(h, 'Here is Theseus V, drawn to scale from its CAD, as it ran at', 'Here is a pocket-sized Theseus V running the autonomy it ran at')
         assert 'to scale' not in h.split('<h1', 1)[-1].split('</section>', 1)[0], 'the bit rover hero still claims it is drawn to scale'
-        h = h.replace('<title>Isaac Johan Ziebarth · Live v4</title>', '<title>Isaac Johan Ziebarth · Live v4, bit rover</title>')
+        h = C.once(h, '<title>Isaac Johan Ziebarth · Live v4</title>', '<title>Isaac Johan Ziebarth · Live v4, bit rover</title>')
     elif out != 'live4': h = h.replace('<title>Isaac Johan Ziebarth · Live v4</title>', f'<title>Isaac Johan Ziebarth · {out} (archived)</title>')
     (HERE / f'{out}.html').write_text(h)
     print(out + '.html', (HERE / f'{out}.html').stat().st_size // 1024, 'KB')

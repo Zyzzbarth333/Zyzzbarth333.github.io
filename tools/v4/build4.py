@@ -20,7 +20,7 @@ D = load()
 P = D['projects']
 e = html.escape
 YEAR = {p['slug']: p['meta'].split(' · ')[-1] for p in P}
-FOUND = ['theseus', 'havoc2-cosmos', 'osiris', 'airbrakes', 'digital-orrery', 'weather-station', 'errol', 'metr4810', 'camera-mount', 'engg1100']   # every project card has a marker
+FOUND = [p['slug'] for p in P]   # every project card has a marker, in the home page's order
 
 
 def flight():

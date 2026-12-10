@@ -353,7 +353,7 @@ for f in sorted(indexable):
 # ---------- design detector ----------
 design = {'status': 'skipped', 'blocking': 0, 'advisory': 0, 'by_rule': {}}
 if IMPECCABLE.exists():
-    targets = ['index.html', '404.html', 'projects', 'assets/css/style.css'] + [rel(f) for f in figures()]
+    targets = ['index.html', '404.html', 'projects', 'assets/css/v4'] + [rel(f) for f in figures()]
     r = subprocess.run([str(IMPECCABLE), 'detect', '--json', *targets], cwd=REPO, capture_output=True, text=True, timeout=600)
     try:
         found = json.loads(r.stdout or '[]')
