@@ -234,8 +234,14 @@ def body_of(slug):
     m = s[s.index('<main'):s.index('</main>')]
     i = m.find('class="on-page"')
     body = m[m.index('</nav>', i) + 6:] if i > 0 else m[m.index('</dl>') + 5:]
-    if slug != 'coursework' and not lead_desktop_only(slug):   # a desktop-only lead (Errol's replay app) stays in the write-up
-        body = re.sub(r'^\s*<figure\b.*?</figure>', '', body, count=1, flags=re.S)
+    # the lead figure goes when the figure panel above already shows it; a desktop-only lead (Errol's replay app) and a
+    # lead that differs from the panel (the weather station's lid-off render) stay, loading lazily below the panel
+    lead = re.match(r'\s*<figure\b.*?</figure>', body, re.S)
+    shown = (P[slug].get('figure') or P[slug].get('image') or '').rsplit('/', 1)[-1] if slug in P else ''
+    if lead and shown and shown in lead.group(0) and not lead_desktop_only(slug):
+        body = body[lead.end():]
+    elif lead:
+        body = body[:lead.end()].replace(' fetchpriority="high"', ' loading="lazy"') + body[lead.end():]
     body = re.sub(r'<nav class="page-nav".*?</nav>', '', body, flags=re.S)   # the new page has its own next-project panel
     body = (body.replace('../assets/', '/assets/').replace('../lichtblick/', '/lichtblick/')
             .replace('href="../index.html', f'href="{HOME}').replace(' reveal"', '"'))

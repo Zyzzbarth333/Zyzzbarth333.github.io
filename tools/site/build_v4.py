@@ -303,10 +303,6 @@ for slug in SLUGS:
 lost += [f'home: no card for {slug}' for slug in SLUGS[:-1] if f'href="projects/{slug}.html"' not in home]
 for f in [REPO / 'index.html', REPO / '404.html'] + [REPO / 'projects' / f'{x}.html' for x in SLUGS] + sorted(css_dir.iterdir()) + sorted(js_dir.iterdir()):
     lost += [f'{f.relative_to(REPO)}: contains {x!r}' for x in ('vt/', '.impeccable', '(prototype)') if x in f.read_text()]
-# known gaps, each to be fixed or accepted: build8 drops a page's lead figure because the figure panel shows it, but the
-# weather station's lead is a different picture (the lid-off render) from its panel's exploded view
-KNOWN = {'weather-station: assets/img/projects/weather-station-open.jpg'}
-lost = [x for x in lost if x not in KNOWN]
 if lost:
     sys.exit('v4 lost content from the build_site pages:\n  ' + '\n  '.join(lost))
 
