@@ -399,6 +399,7 @@ PROJECTS = [
         # nothing shared with the RA drone project. Keep the 32-state estimator, the 3.1 m figure and the in-flight drag
         # estimator off the page regardless. Facts: CV chat's other-projects-facts.md, 10 Nov 2026.
         slug='airbrakes', card=P + 'airbrakes-icon.svg', card_alt='The FHC-1 airbrake module, a cylindrical bay with four flaps',
+        refs=['Australian Universities Rocket Competition, "2026 AURC Rocket Specifications," Version 2.0, Australian Youth Aerospace Association, Feb. 23, 2026. [Online]. Available: <a href="https://aurc.ayaa.com.au/s/V2-2026-AURC-Rocket-Specifications.pdf">https://aurc.ayaa.com.au/s/V2-2026-AURC-Rocket-Specifications.pdf</a>'],
         kicker='UQ Space · simulation study · 2026', title='Airbrake control simulation', team=True,
         summary="Four apogee controllers flown on 200 simulated flights of UQ Space's Hera rocket, on the pad air its flights logged, after fixing the rocket model they fly on.",
         outcome="A Python simulation for airbrakes that trim a rocket's apogee to a target; I wrote it and its controllers for UQ Space. On the 183 of 200 simulated flights of the team's Hera rocket where the 3,048 m (10,000 ft) competition target was reachable, flown on the pad pressure the flights logged, three of the four controllers missed it by **5.0 to 5.5 m RMS** (root mean square) with perfect state knowledge, against 20.4 m for bang-bang. Everything is simulation: no airbrake has been built.",
@@ -413,13 +414,13 @@ PROJECTS = [
             ('The problem', "<p>Airbrakes let a rocket shed speed during its coast so it reaches a target apogee instead of overshooting it. Before building any hardware, the team needed to know which controller to fly and what it would take to fly it well.</p>"),
             ('What I did', ul([
                 ('', "I fixed the model first: the team's RocketPy model of Hera matched OpenRocket only because several of its errors cancelled. After my fixes I verified it against OpenRocket, and it agrees to within 0.35% on three reference cases. That is model against model, not against a flight."),
-                ('', "I wrote four controllers, target solve, PI (proportional-integral), bang-bang and model predictive control (MPC), and flew each on the same 200 randomised 6-DOF flights at 10 Hz, with actuator lag and the competition's deployment rules."),
+                ('', "I wrote four controllers, target solve, PI (proportional-integral), bang-bang and model predictive control (MPC), and flew each on the same 200 randomised 6-DOF flights at 10 Hz, with actuator lag and the competition's deployment rules [1]."),
                 ('', '213 test functions in 12 files cover the model and the controllers.'),
             ])),
         ],
         figures=[],
         after=[
-            ('Result', "<p>Aimed at the 3,048 m (10,000 ft) competition target, on the pad pressure the flights actually logged and with the controllers given perfect state knowledge, the RMS miss over the 183 reachable flights was 5.0 m for PI, 5.2 m for target solve, 5.5 m for MPC and 20.4 m for bang-bang. The top three are within 0.5 m of each other, so tuning mattered more than the choice of controller.</p><p>In the team's OpenRocket launch-day air, aimed at 2,900 m, the same controllers missed by 3.7, 3.8, 4.0 and 20.9 m RMS over 178 reachable flights, in the same order. The figure above shows that run.</p>"),
+            ('Result', "<p>Aimed at the 3,048 m (10,000 ft) competition target [1], on the pad pressure the flights actually logged and with the controllers given perfect state knowledge, the RMS miss over the 183 reachable flights was 5.0 m for PI, 5.2 m for target solve, 5.5 m for MPC and 20.4 m for bang-bang. The top three are within 0.5 m of each other, so tuning mattered more than the choice of controller.</p><p>In the team's OpenRocket launch-day air, aimed at 2,900 m, the same controllers missed by 3.7, 3.8, 4.0 and 20.9 m RMS over 178 reachable flights, in the same order. The figure above shows that run.</p>"),
             ('What went wrong', ul([
                 ('No brake data yet:', "the brake drag is an assumed flat-plate model, because there is no wind-tunnel or computational fluid dynamics (CFD) data, so the brakes' real authority is uncertain."),
                 ('The model flies low:', "real flights of the team's rockets went 2.6 to 5.6% higher than their launch-day simulations, so the model needs correcting against flight data before it can predict one. Part of the gap is the sims' air: they start from 100.4 kPa at the pad, where the flights logged 86.1 kPa, so the simulated air is about 17% too dense."),
@@ -431,6 +432,11 @@ PROJECTS = [
     ),
     dict(
         slug='digital-orrery', card=P + 'orrery-icon.svg', card_alt='Schematic of an Earth to Mars transfer arc around the Sun',
+        refs=['NASA Ames Research Center, "Trajectory Browser: FAQ," <i>Orbital assumptions</i>. [Online]. Available: <a href="https://trajbrowser.arc.nasa.gov/faq.php">https://trajbrowser.arc.nasa.gov/faq.php</a>',
+              'NASA Navigation and Ancillary Information Facility, "The SPICE Toolkit," version N0067, Jan. 2022. [Online]. Available: <a href="https://naif.jpl.nasa.gov/naif/toolkit.html">https://naif.jpl.nasa.gov/naif/toolkit.html</a>',
+              'R. S. Park, W. M. Folkner, J. G. Williams, and D. H. Boggs, "The JPL planetary and lunar ephemerides DE440 and DE441," <i>Astron. J.</i>, vol. 161, no. 3, Art. no. 105, 2021, doi: <a href="https://doi.org/10.3847/1538-3881/abd414">10.3847/1538-3881/abd414</a>.',
+              'NASA Navigation and Ancillary Information Facility, "JPL planetary and lunar ephemeris DE442," technical comments, Feb. 2025. [Online]. Available: <a href="https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de442_tech-comments.txt">https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de442_tech-comments.txt</a>',
+              'H. D. Curtis, <i>Orbital Mechanics for Engineering Students</i>, 4th ed. Oxford, U.K.: Butterworth-Heinemann, 2020.'],
         kicker='Personal project · 2025–26', title='Digital orrery and transfer planner', team=False,
         summary="A solar system and transfer planner I built for the browser in TypeScript and JavaScript. Its transfer solver gave no bad arcs across a 14,240-cell Earth to Mars grid.",
         outcome="A 3D solar system and mission-planning simulator I built, which runs in the browser. I verified its orbital mechanics core against NASA/JPL's CSPICE toolkit, and its porkchop planner runs on a Lambert solver that gives **no bad arcs** across a 14,240-cell Earth to Mars grid.",
@@ -445,12 +451,12 @@ PROJECTS = [
                         '(it streams several hundred megabytes as you explore, so it is heavy on mobile data)')],
         lead=dict(embed='orrery-porkchop.html', ratio=0.95,
                   title='Live launch windows and porkchop plot for Venus, Mars and Jupiter, worked out in your browser by the orrery\'s own trajectory search and Lambert solver',
-                  cap="Worked out live in your browser by the orrery's own code, copied unchanged from its public repository. Its trajectory search lists the best direct launch window in each opportunity from 2026 to 2040, for the planet you pick, and picking one draws that window's porkchop. Every Δv is counted the way NASA's Trajectory Browser counts it: injection from a 200 km Earth orbit, plus the burn that slows the craft to escape speed at closest approach to the planet. For Mars in 2026 the best is 4.28 km/s, leaving 1 November on a 310-day arc. Point at or tap the plot, or use its arrow keys, to see any transfer drawn from above the Sun. The table shows NASA's own figure wherever its browser lists the same opportunity, and a dash where it doesn't. Planet positions come from astronomy-engine, the library the orrery uses."),
+                  cap="Worked out live in your browser by the orrery's own code, copied unchanged from its public repository. Its trajectory search lists the best direct launch window in each opportunity from 2026 to 2040, for the planet you pick, and picking one draws that window's porkchop. Every Δv is counted the way NASA's Trajectory Browser counts it [1]: injection from a 200 km Earth orbit, plus the burn that slows the craft to escape speed at closest approach to the planet. For Mars in 2026 the best is 4.28 km/s, leaving 1 November on a 310-day arc. Point at or tap the plot, or use its arrow keys, to see any transfer drawn from above the Sun. The table shows NASA's own figure wherever its browser lists the same opportunity, and a dash where it doesn't. Planet positions come from astronomy-engine, the library the orrery uses."),
         sections=[
             ('The problem', '<p>Planning a trip between planets means solving Lambert\'s problem across a grid of launch and arrival dates (a porkchop plot), then flying the result under the gravity of the Sun and planets. Both steps can fail quietly when the numerics are wrong.</p>'),
             ('What I built', ul([
                 ('', 'The 3D solar system is a TypeScript and React front end on Three.js and Vite, drawn at true scale and true positions with real lighting: inverse-square sunlight, NASA albedos and eclipse umbra and penumbra.'),
-                ('', 'The orbital core has two-body propagation, orbital elements and a universal-variable Lambert solver. Its Kepler propagation and Lambert solver agree with NASA\'s CSPICE (DE442) to between 1e-14 and 1e-13.'),
+                ('', 'The orbital core has two-body propagation, orbital elements and a universal-variable Lambert solver. Its Kepler propagation and Lambert solver agree with NASA\'s CSPICE toolkit [2], with the DE442 ephemeris [3], [4], to between 1e-14 and 1e-13.'),
                 ('', 'The porkchop planner runs on that Lambert solver to find launch windows.'),
                 ('', 'In the n-body kernel, spacecraft fly under the Sun, 8 planets and the Moon, with a 4th-order Yoshida integrator. The physics is plain JavaScript running in a Web Worker.'),
                 ('', 'All 130 automated checks pass, across 4 test files: orbital mechanics, porkchop, n-body and the spacecraft kernel.'),
@@ -475,7 +481,7 @@ PROJECTS = [
             </script>'''),
             ('Result', ul([
                 ('', 'In a development run on a 14,240-cell Earth to Mars grid, the Lambert solver gave 0 failures and 0 wrong arcs, each checked by an independent adaptive integrator. The automated test runs a 920-cell grid checked the same way.'),
-                ('', "Two-body propagation matches NASA/JPL's CSPICE toolkit to 2e-14 on elliptic orbits, 4e-15 on hyperbolic ones and 2.4e-13 near parabolic, and orbital elements match Curtis's worked examples."),
+                ('', "Two-body propagation matches NASA/JPL's CSPICE toolkit [2] to 2e-14 on elliptic orbits, 4e-15 on hyperbolic ones and 2.4e-13 near parabolic, and orbital elements match Curtis's worked examples [5]."),
                 ('', "On Mars Science Laboratory's real 2011 launch and arrival dates, with DE440 planet states, the planner gives C3 = 10.69 km²/s² for a 253.6-day Type I arc, and astronomy-engine agrees to 1e-4."),
                 ('', 'A 400 km Earth orbit flown in the n-body kernel stays within 0.2 km of the two-body solution over a day.'),
             ])),
@@ -667,6 +673,8 @@ PROJECTS = [
         # the LinkedIn texts it checked. Held: aero4470-reentry (Q12). Skipped: mech3200, engg1700. No marks, no course
         # material, schlieren or facility images, no names. Images: the CV workspace's linkedin-images/, as WebP.
         slug='coursework', card=None, coursework=True,
+        refs=['I. McEwen, D. E. Cooper, J. Warnett, N. Kourra, M. A. Williams, and G. J. Gibbons, "Design &amp; manufacture of a high-performance bicycle crank by additive manufacturing," <i>Appl. Sci.</i>, vol. 8, no. 8, Art. no. 1360, 2018, doi: <a href="https://doi.org/10.3390/app8081360">10.3390/app8081360</a>.',
+              'EOS GmbH, "Material data sheet: EOS Titanium Ti64 (EOS M 290 400W)," Krailling, Germany, Jul. 2022. [Online]. Available: <a href="https://www.eos.info/05-datasheet-images/Assets_MDS_Metal/EOS_Titanium_Ti64/Material_DataSheet_EOS_Titanium_Ti64_EOSM290_EOSM300-4_EOSM400_EOSM400-4_en.pdf">https://www.eos.info/05-datasheet-images/Assets_MDS_Metal/EOS_Titanium_Ti64/Material_DataSheet_EOS_Titanium_Ti64_EOSM290_EOSM300-4_EOSM400_EOSM400-4_en.pdf</a>'],
         kicker='UQ coursework · 2022 – 2026', title='Selected coursework', team=False,
         summary='Fifteen pieces of coursework from my UQ degree: propulsion, hypersonics, control, robotics, functional safety, computer vision, circuits, machine design and design for metal 3D printing.',
         outcome='Fifteen pieces of coursework from my degree at UQ, newest first. Each says whether it was mine alone or a team effort, and what my part was.',
@@ -733,7 +741,7 @@ PROJECTS = [
                  ('', 'Crank length is one parameter of the model.'),
                  ('', 'The arm is hollow and needs no supports inside: a closed internal cavity with 2 mm skins and ends 50° above horizontal, so the arm builds upright from the bottom bracket boss with no supports inside it. I chose the process partly for its fine resolution, which the thin skins need.'),
                  ('', 'Two 3.5 mm holes let the unfused powder out. My first holes, in the top skin, raised the peak stress to 591 MPa, so I moved them to the side wall.'),
-                 ('', 'In my static study, at the 1800 N fatigue test load from BS EN ISO 4210-8, the peak von Mises stress is 408 MPa, a safety factor of 2.11 on the 860 MPa heat-treated minimum yield.'),
+                 ('', 'In my static study, at the 1800 N fatigue test load from BS EN ISO 4210-8, as reported in [1], the peak von Mises stress is 408 MPa, a safety factor of 2.11 on the 860 MPa heat-treated minimum yield [2].'),
                  ('', "I printed 3 full-size ASA prototypes of earlier versions on my own printer. A 98.7% shrinkage setting brought the last one's bores within 0.3% of the CAD."),
                  ('Over my weight target:', 'at 251.4 g the arm is 76 g heavier than my stretch target, the 175 g Shimano arm.'),
                  ('Not built or tested:', 'the titanium arm exists only as a design and a static study; no fatigue test has been run.'),
@@ -1029,6 +1037,17 @@ def project_page(p, nxt):
     # credits are plain text; credits_html, when set, is trusted HTML so the credits can link their sources (IEEE rule)
     tail = (f'            <h2 id="credits">Credits</h2>\n            <p>{p.get("credits_html") or E(p["credits"])}</p>\n'
             if p['credits'] else '')
+    # refs: the page's IEEE reference list (trusted HTML, numbered in order of first citation); the text cites them as [n]
+    refs = p.get('refs', [])
+    def cite(s):
+        return re.sub(r'\[(\d+)\]', lambda m: f'<a class="cite" href="#ref-{m[1]}">[{m[1]}]</a>' if 1 <= int(m[1]) <= len(refs) else m[0], s)
+    lead, figs, sections, after = (cite(x) for x in (lead, figs, section_html(p["sections"]), section_html(p["after"])))
+    first = list(dict.fromkeys(int(n) for n in re.findall(r'href="#ref-(\d+)"', lead + figs + sections + after)))
+    assert first == list(range(1, len(refs) + 1)), f'{p["slug"]}: references cited out of order, or not cited: {first}'
+    if refs:
+        tail += ('            <h2 id="references">References</h2>\n            <ol class="refs">\n' +
+                 ''.join(f'                <li id="ref-{i}"><span class="n">[{i}]</span><span>{r}</span></li>\n' for i, r in enumerate(refs, 1)) +
+                 '            </ol>\n')
     body = f'''    <main id="main" class="project-page">
         <a class="back" href="../index.html#projects">&larr; All projects</a>
         <header class="project-head">
@@ -1040,9 +1059,9 @@ def project_page(p, nxt):
 {facts}
         </dl>
 {on_page(p)}{lead}        <div class="prose">
-{section_html(p["sections"])}{specs_html(p)}{'' if p.get('board_lead') else board_html(p, prefix)}        </div>
+{sections}{specs_html(p)}{'' if p.get('board_lead') else board_html(p, prefix)}        </div>
 {figs}        <div class="prose">
-{section_html(p["after"])}{tail}        </div>
+{after}{tail}        </div>
         <nav class="page-nav" aria-label="More projects">
             <a class="pill pill-outline" href="../index.html#projects">&larr; All projects</a>
             <a class="pill" href="{nxt["slug"]}.html">Next: {E(nxt["title"])} &rarr;</a>
