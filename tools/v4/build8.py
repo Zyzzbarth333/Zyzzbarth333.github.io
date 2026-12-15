@@ -173,6 +173,9 @@ h1{font:900 clamp(2.4rem,4.6vw,4rem)/.98 Fraunces,Georgia,serif;letter-spacing:-
 .wu .body{max-width:880px}
 .wu .prose h2{font:900 1.6rem/1.05 Fraunces,Georgia,serif;margin:34px 0 10px}
 .wu .prose p,.wu .prose li{max-width:68ch}
+.wu .prose ol.refs{list-style:none;padding:0;columns:1}
+.wu .prose ol.refs li{display:flex;gap:10px;margin:0 0 8px;overflow-wrap:anywhere;font-size:15px}
+.wu .prose ol.refs .n{flex:none;min-width:2.2em}
 .wu .prose .meta{font:600 13px var(--mono);color:var(--mute)}
 .wu .figure{margin:26px 0;max-width:var(--fig-w,100%)}
 .wu .figure img{display:block;max-width:100%;height:auto;border:2px solid var(--ink);background:#fff}
