@@ -240,6 +240,6 @@ footer, footer.site { font: 400 13px Sanchez, Georgia, serif; }
 /* the arena and systems panels are instruments: their readouts stay mono, their headings and labels lose the capitals */
 .side .hd, .counts, .counts span, #space label, .lbl, .lampx, .viewsw button { text-transform: none; letter-spacing: .02em; }
 .pcard .pill, span.pill { font: 600 14px Sanchez, Georgia, serif; text-transform: none; letter-spacing: 0; }
-.wu figcaption, .figure figcaption, .wu .body figcaption { font: 400 14px/1.5 Sanchez, Georgia, serif; }
+.wu figcaption, .figure figcaption, .wu .body figcaption, .fig .cap { font: 400 14px/1.5 Sanchez, Georgia, serif; }
 .wu .body p.meta { font: 400 14px/1.45 Sanchez, Georgia, serif; text-transform: none; letter-spacing: 0; color: var(--mute); }
 #eye .lbl { text-transform: none; letter-spacing: .02em; }
