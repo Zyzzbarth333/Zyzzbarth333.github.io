@@ -295,7 +295,7 @@ assert 'name="robots" content="noindex"' in page404
 (REPO / '404.html').write_text(page404)
 
 # ---------------------------------------------------------------- 4. check that v4 kept the content
-# Every section, fact row, figure and image of build_site.py's pages must survive on the v4 pages, every project needs
+# Every section, fact row, figure, caption and image of build_site.py's pages must survive on the v4 pages, every project needs
 # a card on the home page, and nothing may point back at the prototypes.
 lost = []
 for slug in SLUGS:
@@ -304,6 +304,9 @@ for slug in SLUGS:
     lost += [f'{slug}: section #{x}' for x in re.findall(r'<h2 id="([^"]+)"', main) if f'<h2 id="{x}"' not in new]
     lost += [f'{slug}: fact row {x!r}' for x in re.findall(r'<dt>(.*?)</dt>', main) if f'<dt>{x}</dt>' not in new]
     lost += [f'{slug}: {x}' for x in sorted(set(re.findall(r'assets/(?:figures|img)/[^"?#\s]+', main))) if f'/{x}' not in new]
+    plain = lambda t: ' '.join(re.sub(r'<[^>]+>', '', t).split())
+    lost += [f'{slug}: caption {plain(x)[:60]!r}' for x in re.findall(r'<figcaption>(.*?)</figcaption>', main, re.S)
+             if plain(x) not in plain(new)]
 lost += [f'home: no card for {slug}' for slug in SLUGS[:-1] if f'href="projects/{slug}.html"' not in home]
 for f in [REPO / 'index.html', REPO / '404.html'] + [REPO / 'projects' / f'{x}.html' for x in SLUGS] + sorted(css_dir.iterdir()) + sorted(js_dir.iterdir()):
     lost += [f'{f.relative_to(REPO)}: contains {x!r}' for x in ('vt/', '.impeccable', '(prototype)') if x in f.read_text()]
