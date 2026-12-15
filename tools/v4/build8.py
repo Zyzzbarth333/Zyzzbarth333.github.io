@@ -165,6 +165,7 @@ h1{font:900 clamp(2.4rem,4.6vw,4rem)/.98 Fraunces,Georgia,serif;letter-spacing:-
 .bar b{font:700 1.1rem var(--head);text-transform:uppercase;letter-spacing:0}
 .bar span{font:500 12px var(--mono);color:var(--mute)}
 .fig iframe,.fig img{display:block;width:100%;height:min(72svh,640px);border:0;background:#fff;object-fit:contain}
+.fig .cap{font:500 13px/1.5 var(--mono);color:var(--mute);margin:0;padding:10px 16px 12px;border-top:2px solid var(--ink);max-width:none}
 .wu{margin-top:40px;padding:22px 24px 26px}
 .wu h2{font:900 1.8rem/1 Fraunces,Georgia,serif;margin:4px 0 14px}
 .wu ol{margin:0 0 20px;padding-left:1.3em;columns:2;column-gap:40px}
@@ -227,6 +228,9 @@ def lead_desktop_only(slug):
     return bool(m and 'data-desktop-only' in m.group(0))
 
 
+LEAD_CAP = {}   # slug -> caption of the lead figure that body_of dropped for the figure panel
+
+
 def body_of(slug):
     """The live page's write-up (everything after its facts and on-page nav), for the new page: the lead figure is
     dropped (the figure panel above shows it), paths made absolute, and the scroll-reveal class removed."""
@@ -240,6 +244,8 @@ def body_of(slug):
     shown = (P[slug].get('figure') or P[slug].get('image') or '').rsplit('/', 1)[-1] if slug in P else ''
     if lead and shown and shown in lead.group(0) and not lead_desktop_only(slug):
         body = body[lead.end():]
+        cap = re.search(r'<figcaption>(.*?)</figcaption>', lead.group(0), re.S)   # the panel keeps the lead's caption
+        LEAD_CAP[slug] = cap.group(1).strip().replace('../assets/', '/assets/') if cap else ''
     elif lead:
         body = body[:lead.end()].replace(' fetchpriority="high"', ' loading="lazy"') + body[lead.end():]
     body = re.sub(r'<nav class="page-nav".*?</nav>', '', body, flags=re.S)   # the new page has its own next-project panel
@@ -298,7 +304,8 @@ def page(slug):
     nav = ''.join(f'<a href="{h}"{cur if n == here else ""}>{n}</a>' for n, h in NAV)
     crumb = '' if slug == 'coursework' else f'<li><a href="{HOME}#projects">Projects</a></li>'   # the home page has no coursework section to link
     hero_ic = f'<div class="hero-ic panel" style="view-transition-name:hero-icon">{p["icon"]}</div>' if p['icon'] else ''
-    fig_panel = f'<section class="fig panel" aria-label="Live figure"><div class="bar"><b>Live figure</b><span>{E(fig[1])}</span></div>{fig[0]}</section>' if fig[0] else ''
+    cap = f'<p class="cap">{LEAD_CAP[slug]}</p>' if LEAD_CAP.get(slug) else ''
+    fig_panel = f'<section class="fig panel" aria-label="Live figure"><div class="bar"><b>Live figure</b><span>{E(fig[1])}</span></div>{fig[0]}{cap}</section>' if fig[0] else ''
     return f"""<!doctype html>
 <html lang="en-AU"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

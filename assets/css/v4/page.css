@@ -50,6 +50,7 @@ h1{font:900 clamp(2.4rem,4.6vw,4rem)/.98 Fraunces,Georgia,serif;letter-spacing:-
 .bar b{font:700 1.1rem var(--head);text-transform:uppercase;letter-spacing:0}
 .bar span{font:500 12px var(--mono);color:var(--mute)}
 .fig iframe,.fig img{display:block;width:100%;height:min(72svh,640px);border:0;background:#fff;object-fit:contain}
+.fig .cap{font:500 13px/1.5 var(--mono);color:var(--mute);margin:0;padding:10px 16px 12px;border-top:2px solid var(--ink);max-width:none}
 .wu{margin-top:40px;padding:22px 24px 26px}
 .wu h2{font:900 1.8rem/1 Fraunces,Georgia,serif;margin:4px 0 14px}
 .wu ol{margin:0 0 20px;padding-left:1.3em;columns:2;column-gap:40px}
