@@ -72,11 +72,11 @@ header.top { padding-top: env(safe-area-inset-top, 0px); }
 /* Text contrast to 4.5:1 on the paper ground, keeping the hues. */
 #ab-model figcaption #ab-deg { color: #B83A00; }   /* beats '#ab-model figcaption b' */
 .pm.act { color: var(--ink); }
-.lampx { color: #2E7A4A; }
+.lampx { color: #2B7044; }
 
 /* ui-ux-pro-max palette check (19 Nov): orange and leaf fail as text on the light grounds (2.4-3.2:1); they stay as
    fills, the stripe and markers. Text uses darker steps of the same hues. */
-.side .row i { color: #2E7A4A; }   /* sector tags, 5.0:1 on panel (leaf was 3.15) */
+.side .row i { color: #2B7044; }   /* sector tags, 5.4:1 on panel (leaf was 3.15) */
 .xp li i { color: #FFD84D; }       /* dates on the red band, 4.83:1 (yellow was 4.33) */
 
 /* Inputs take the page font (the browser default is Arial). */
@@ -148,8 +148,6 @@ input, select, textarea { font-family: inherit; }
 @media (max-width: 1100px) { #ab-model { width: 100%; } }
 /* the home skip link shows when it has focus, as on the project pages */
 .vh:focus, .vh:focus-visible { position: fixed !important; left: 12px !important; top: 12px !important; width: auto !important; height: auto !important; clip: auto !important; overflow: visible !important; z-index: 99; background: var(--yel); color: var(--ink); padding: 8px 12px; outline: 3px solid var(--ink); }
-/* the field log sector tag: leaf is 3.2:1 on the panel; a deeper green of the same hue reads at about 5:1 */
-.side .row i { color: #2B7044; }
 
 /* ---- design audit fixes, 20 Nov 2026 ---- */
 /* the coursework section keeps the home page's rhythm (it had no padding) */

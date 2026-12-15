@@ -90,19 +90,14 @@ footer{border-top:2px solid var(--ink);padding:22px 28px;font:500 12px var(--mon
     --yellow: #FFC908;
     --indigo: #2E1499;
     --indigo-deep: #220E73;   
-    --red-ink: #BB0600;       
-    --red-dark: #9E0500;      
     --orange: #FF5102;
     --white: #FFFFFF;
     --indigo-line: rgb(46 20 153 / 0.3);
 
     --font-head: "Fraunces", "Georgia", serif;
     --font-body: "Sanchez", "Georgia", serif;
-    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;   
 
-    --gutter: clamp(16px, 4vw, 48px);
     --measure: 60ch;
-    --radius-pill: 999px;
 }
 :root { accent-color: var(--indigo); caret-color: var(--indigo); }
 .visually-hidden {
