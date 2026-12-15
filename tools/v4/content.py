@@ -1,5 +1,5 @@
 """Extract the live site's real content into one dict for the direction prototypes (read-only)."""
-import html, json, os, re
+import html, os, re
 from pathlib import Path
 # the site repo whose build_site.py pages are the content: build_v4.py sets PORTFOLIO_REPO; otherwise this checkout
 ROOT = Path(os.environ.get('PORTFOLIO_REPO') or Path(__file__).resolve().parents[2])
@@ -57,7 +57,7 @@ def load():
             continue
         slug = a.group(1)
         icon = re.search(r'(<span class="icon iso".*?</svg></span>)', li, re.S).group(1)
-        p = {'slug': slug, 'href': f'vt/{slug}.html',   # the new project pages (build8.py); the old ones are in mocks/archive-live
+        p = {'slug': slug, 'href': f'vt/{slug}.html',   # the new project pages (build.py); the old ones are in mocks/archive-live
               'title': text(a.group(2)),
              'meta': text(re.search(r'<p class="meta">(.*?)</p>', li).group(1)),
              'summary': text(re.search(r'<p class="summary">(.*?)</p>', li, re.S).group(1)),

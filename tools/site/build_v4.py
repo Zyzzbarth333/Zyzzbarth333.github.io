@@ -2,7 +2,7 @@
 
 Usage: python3 -I build_v4.py <repo>
 It runs build_site.py <repo> first: those pages are the content (facts-gated), and v4 is generated from them by the
-page builders in tools/v4 (content.py, build7.py, build8.py), so the facts stay in one place.
+page builder in tools/v4 (build.py, reading the pages through content.py), so the facts stay in one place.
 This script then turns the prototype output into production files:
 
   index.html                    the Live v4 home with the bit rover (Isaac, 19 Nov), card titles linking to the pages
@@ -60,9 +60,7 @@ run(sys.executable, '-I', Path(__file__).resolve().parent / 'build_site.py', REP
 if STAGE.exists():
     shutil.rmtree(STAGE)
 shutil.copytree(PROTO, STAGE, ignore=shutil.ignore_patterns('__pycache__', 'animation-plans', 'live[0-3]*', 'archive-v3*'))
-run(sys.executable, '-I', 'make_bit.py', cwd=STAGE)
-run(sys.executable, '-I', 'build7.py', 'live4-bit', 'live4-rover-bit.js', cwd=STAGE)
-run(sys.executable, '-I', 'build8.py', 'live4-bit.html', cwd=STAGE)
+run(sys.executable, '-I', 'build.py', cwd=STAGE)
 # the pages to convert: build_site.py's project cards, in order, and the coursework page (read before step 3
 # overwrites index.html)
 SLUGS = [p['slug'] for p in C.load()['projects']] + ['coursework']
@@ -235,12 +233,12 @@ for slug in SLUGS:
     s = once(s, '<footer>Prototype page for the real build: the template from the 19 Nov architecture plan. © Isaac Johan Ziebarth. All rights reserved.</footer>',
              '<footer>© Isaac Johan Ziebarth. All rights reserved.</footer>')
     assert '<style>' in s, slug
-    s = re.sub(r'<style>(.*?)</style>', '<link rel="stylesheet" href="/assets/css/v4/page.css?v=PAGECSS">', s, count=1, flags=re.S)   # the first: build8's PAGE_CSS
+    s = re.sub(r'<style>(.*?)</style>', '<link rel="stylesheet" href="/assets/css/v4/page.css?v=PAGECSS">', s, count=1, flags=re.S)   # the first: build.py's PAGE_CSS
     if page_css is None:
         page_css = re.search(r'<style>(.*?)</style>', (STAGE / 'vt' / f'{slug}.html').read_text(), re.S).group(1)
     assert 'Prototype page' not in s and 'prototype' not in s.lower().split('</head>')[0], slug
     (REPO / 'projects' / f'{slug}.html').write_text(s)
-# build8's PAGE_CSS also carries the old site's components the write-ups use (the OSIRIS board map, spec tables)
+# build.py's PAGE_CSS also carries the old site's components the write-ups use (the OSIRIS board map, spec tables)
 (css_dir / 'page.css').write_text(page_css)
 V['css/v4/page.css'] = short_hash(css_dir / 'page.css')
 for slug in SLUGS:
